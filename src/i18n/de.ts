@@ -109,7 +109,7 @@ export default {
       'Diese Seite wird privat von Juan und Andreea zur Organisation ihrer Hochzeit betrieben.',
       'Wenn ihr auf die Einladung antwortet, speichern wir eure Angaben (Teilnahme, Menü, optionale Ernährungshinweise, Reisedaten und Kontakt) ausschließlich zur Planung der Hochzeit. Nur wir beide können sie sehen.',
       'Alles wird drei Monate nach der Hochzeit gelöscht. Schreibt uns jederzeit, um eure Daten einzusehen oder löschen zu lassen.',
-      'Die Seite setzt nach Eingabe des Codes ein einziges Cookie, damit ihr in eurer Einladung angemeldet bleibt. Kein Tracking, keine Statistik, keine Schriften von Dritten.',
+      'Die Seite wird bei Cloudflare gehostet, die Antworten liegen in einer Cloudflare-Datenbank in der EU. Auf der Antwortseite prüft Cloudflare Turnstile ohne Captcha, ob ein Mensch antwortet. Nach Eingabe des Codes setzt die Seite ein einziges Cookie, damit ihr in eurer Einladung angemeldet bleibt. Kein Tracking, keine Statistik, keine Werbung.',
     ],
   },
   footer: {

@@ -13,12 +13,14 @@ Design: see `DESIGN.md` (the departures board).
 Signed `__Host-` session cookie (HttpOnly, Secure, SameSite=Strict, HMAC-SHA256), Origin check on every POST,
 Turnstile + 8 failed attempts per 15 min per hashed IP, server-side validation (only the household's own people,
 seat caps, deadline), strict CSP (hashes, Turnstile the only third party), HSTS, no-referrer, noindex, no
-third-party fonts or analytics. Admin is planned behind Cloudflare Access (email one-time code for Juan and Andreea).
+analytics. **Not built yet:** the admin area (answers table, CSV export) behind Cloudflare Access; until then
+replies are read with `npx wrangler d1 execute boda-rsvp --remote --command "SELECT ..."`.
 
 ## Develop
 ```
 npm install
 cp .dev.vars.example .dev.vars      # fill the random secrets
+# .env (git-ignored) holds PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA (test key); the build fails without it
 npm run db:init                     # local D1 schema
 CODE_PEPPER=... npm run codes -- data/households.example.csv
 npx wrangler d1 execute boda-rsvp --local --file=data/private/import.sql

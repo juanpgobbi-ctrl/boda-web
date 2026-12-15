@@ -61,6 +61,7 @@ function init(root: HTMLElement) {
     const res = await fetch('/api/invitation', { credentials: 'same-origin' });
     if (!res.ok) return; // not signed in: keep the code form
     const inv = (await res.json()) as Invitation;
+    if (!inv.household) return; // signed out
     renderInvitation(inv);
     codeForm.hidden = true;
     replyForm.hidden = false;

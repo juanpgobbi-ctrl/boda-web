@@ -109,7 +109,7 @@ export default {
       'Este sitio lo manejan Juan y Andreea de forma privada para organizar su boda.',
       'Si respondés la invitación, guardamos tus respuestas (asistencia, menú, necesidades alimentarias opcionales, fechas de viaje y contacto) solo para planear la boda. Solo las vemos nosotros dos.',
       'Todo se borra tres meses después de la boda. Escribinos cuando quieras para ver o borrar tus datos.',
-      'El sitio usa una sola cookie después de que ingresás tu código, para que sigas dentro de tu invitación. Sin seguimiento, sin estadísticas, sin fuentes de terceros.',
+      'El sitio está alojado en Cloudflare y las respuestas se guardan en una base de datos de Cloudflare en la UE. En la página de respuesta, Cloudflare Turnstile comprueba que sos una persona en lugar de mostrarte un captcha. Después de ingresar tu código, el sitio usa una sola cookie para que sigas dentro de tu invitación. Sin seguimiento, sin estadísticas, sin publicidad.',
     ],
   },
   footer: {

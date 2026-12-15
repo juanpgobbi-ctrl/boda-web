@@ -108,7 +108,7 @@ export default {
       'This site is run privately by Juan and Andreea to organise their wedding.',
       'If you reply to the invitation we store your answers (attendance, menu, optional dietary needs, travel dates and contact) only to plan the wedding. Only the two of us can see them.',
       'Everything is deleted three months after the wedding. Write to us at any time to see or delete your data.',
-      'The site sets one cookie after you enter your code, so that you stay signed in to your invitation. No tracking, no analytics, no third-party fonts.',
+      'The site is hosted by Cloudflare, and the answers are stored in a Cloudflare database in the EU. On the reply page, Cloudflare Turnstile checks that you are a person instead of showing a captcha. After you enter your code the site sets one cookie, so that you stay signed in to your invitation. No tracking, no analytics, no advertising.',
     ],
   },
   footer: {

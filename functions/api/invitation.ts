@@ -8,11 +8,11 @@ const bool = (v: number | null) => (v === null ? undefined : v === 1);
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const id = await currentHousehold(request, env);
-  if (!id) return error('auth', 401);
+  if (!id) return json({ signedIn: false });
 
   const h = await env.DB.prepare('SELECT name, max_adults, max_children, inv_welcome, inv_wedding, inv_lunch FROM households WHERE id = ?')
     .bind(id).first<HouseholdRow & { name: string }>();
-  if (!h) return error('auth', 401);
+  if (!h) return json({ signedIn: false });
 
   const people = await env.DB.prepare('SELECT id, name, is_child, is_plus_one, att_welcome, att_wedding, att_lunch, menu, diet FROM people WHERE household_id = ? ORDER BY id')
     .bind(id).all<PersonDb>();

@@ -109,7 +109,7 @@ export default {
       'Acest site este administrat privat de Juan și Andreea pentru organizarea nunții lor.',
       'Dacă răspunzi la invitație, păstrăm răspunsurile tale (participare, meniu, nevoi alimentare opționale, datele călătoriei și contactul) doar pentru planificarea nunții. Le vedem doar noi doi.',
       'Totul se șterge la trei luni după nuntă. Ne poți scrie oricând pentru a-ți vedea sau șterge datele.',
-      'Site-ul folosește un singur cookie după ce introduci codul, ca să rămâi conectat la invitația ta. Fără urmărire, fără statistici, fără fonturi de la terți.',
+      'Site-ul este găzduit de Cloudflare, iar răspunsurile sunt păstrate într-o bază de date Cloudflare din UE. Pe pagina de răspuns, Cloudflare Turnstile verifică dacă ești o persoană, fără să-ți arate un captcha. După ce introduci codul, site-ul folosește un singur cookie, ca să rămâi conectat la invitația ta. Fără urmărire, fără statistici, fără publicitate.',
     ],
   },
   footer: {
