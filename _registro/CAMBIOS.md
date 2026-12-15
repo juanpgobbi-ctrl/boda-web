@@ -1,5 +1,14 @@
 # Registro de cambios · boda-web
 
+## 2026-12-15 22:40 — Construir + Auditar/Pulir — Llave única, +1 e hijos, dos plazos, tono, auditoría
+- Pedido: "que nadie pueda entrar y cambiar los datos de invitados ni que se agregue gente que no fue invitada personalmente… los hijos son ilimitados… no quiero que parezca una web publicitaria… corre todos los skills que tengo sobre webs… me gustan los dos plazos de confirmacion"
+- Antes: 69b48b0 · Después: 3492714 (commits: 17ac129, 3f57362, 7e0ac4c, 3492714)
+- Archivos: functions/_lib/validate.ts, functions/_lib/http.ts, functions/api/{rsvp,invitation}.ts, db/schema.sql, scripts/gen-codes.ts, src/scripts/rsvp.ts, src/pages/[lang]/rsvp.astro, src/i18n/*.ts, src/styles/global.css, src/components/Board.astro, DESIGN.md, README.md, docs/{BACKLOG,REFERENCIAS}.md, tests/
+- Por qué: modelo de acceso por código único; +1 y hijos solo donde los habilitamos; plazos 15.04 / 25.05.2028; textos sin tono publicitario; hallazgos del detector impeccable (colores sueltos, franjas laterales).
+- Verificado: 42 tests, API local (envíos en paralelo, adulto como hijo, otra invitación), 375 y 1440 px sin desborde, consola sin errores nuevos. Auditoría en _registro/auditorias/2026-12-15-boda-web.md (21/24).
+- Deshacer todo: `git revert --no-edit 69b48b0..3492714`
+- Deshacer un archivo: `git checkout 69b48b0 -- <ruta>` y commit
+
 ## 2026-12-15 — Construir — Backlog de ideas + esbozos (calendario, cuestionario de viaje)
 - Pedido: "ideas que no tienen que ser ahora pero para no olvidarme, si podes ir ya esbozando cosas hacelo, y lo que queda pendiente anda anotandolo como pendientes"
 - Antes: 84427bd · Después: de8a585
