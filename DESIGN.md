@@ -8,6 +8,13 @@ colors:
   accent: "#A8324C"    # Timișoara rose — used sparingly (<5%)
   board-bg: "#16233A"  # departures board
   board-ink: "#F0B847" # amber flap letters (8.6:1 on board-bg)
+  accent-hover: "#8E2840"
+  paper: "#FFFFFF"     # form fields; bright text on the board
+  field-line: "#8A8F99" # input borders (3.3:1 on paper)
+  ok: "#1F6B46"        # saved confirmation (6.6:1 on bg)
+  line: "#CFC9BB"      # hairlines on paper
+  board-dim: "#9AA6B8" # secondary text on the board
+  board-line: "#2C3B55" # row rules on the board
   focus: "#A8324C"
 typography:
   display: "Gloock, Georgia, serif"          # names, page titles
@@ -37,6 +44,13 @@ four languages · the hora circle · nași · the ticket/code · June light · a
 Neutral paper background carries 80 % of the screen; ink blue for text and the board; amber only
 inside the board; rose only for the primary action, focus ring and one ornament per page.
 
+Every colour in code is one of these tokens. The impeccable detector flags `bg` as a "cream
+palette": it is a deliberate platform-paper grey-beige paired with ink blue, not cream + terracotta.
+
+## Tone of the copy
+Information, not advertising. Say what, when, where and what to do; no slogans, no superlatives,
+no "we would love you to…". Short sentences, the same facts in all four languages.
+
 ## Typography
 Gloock (display, single weight) for names and page titles, tight tracking (-0.02em), line-height 1.
 Source Sans 3 for everything else, 17–18 px body, 1.55 line-height, `tabular-nums` for all times.
@@ -53,5 +67,5 @@ ticket (centered card). Never two identical layouts in a row.
 
 ## Do / Don't
 Do: real content, `class="todo"` for unknowns, one ornament per page, reduced-motion variants.
-Don't: cream+terracotta, script fonts, three icon cards, gradients, emojis as icons, invented facts.
+Don't: side stripes (border-left accents), loose hex values, cream+terracotta, script fonts, three icon cards, gradients, emojis as icons, invented facts.
 Motion: one signature — board letters settle (opacity/transform, 600 ms) on first view only.

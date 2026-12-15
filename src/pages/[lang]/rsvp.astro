@@ -90,19 +90,19 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
              radial-gradient(circle at 9rem 100%, transparent 12px, #000 12.5px) bottom / 100% 51% no-repeat;
     mask: var(--notch); -webkit-mask: var(--notch); }
   #rsvp .stub { background: var(--ink); color: var(--board-ink); padding: var(--s-5) var(--s-4); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); border-right: 2px dashed var(--bg); }
-  #rsvp .stub-label { font-family: var(--font-display); font-size: var(--step-2); color: #fff; }
+  #rsvp .stub-label { font-family: var(--font-display); font-size: var(--step-2); color: var(--paper); }
   #rsvp .stub-route { font-weight: 600; font-size: var(--step-0); letter-spacing: 0.05em; writing-mode: vertical-rl; transform: rotate(180deg); align-self: flex-start; }
   #rsvp .ticket-body { padding: var(--s-6) var(--s-5); display: grid; gap: var(--s-3); }
   #rsvp label { font-weight: 600; display: grid; gap: var(--s-1); }
   #rsvp input:not([type='checkbox']):not([type='radio']), #rsvp textarea {
-    font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: #fff;
-    border: 1.5px solid #8a8f99; border-radius: var(--radius); padding: var(--s-3); width: 100%; }
+    font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: var(--paper);
+    border: 1.5px solid var(--field-line); border-radius: var(--radius); padding: var(--s-3); width: 100%; }
   #rsvp input:hover, #rsvp textarea:hover { border-color: var(--ink); }
   #rsvp #code { font-size: var(--step-3); letter-spacing: 0.18em; text-transform: uppercase; padding: var(--s-2) var(--s-3); font-variant-numeric: tabular-nums; }
   #rsvp input[aria-invalid='true'] { border-color: var(--accent); }
   #rsvp .hint { font-size: var(--step-0); font-weight: 400; }
   #rsvp .error { color: var(--accent); font-weight: 600; }
-  #rsvp .ok { color: #1f6b46; font-weight: 600; }
+  #rsvp .ok { color: var(--ok); font-weight: 600; }
   #rsvp .reply { max-width: 40rem; display: grid; gap: var(--s-5); }
   #rsvp fieldset { border: 0; border-top: 1px solid var(--line); padding: var(--s-5) 0 0; margin: 0; display: grid; gap: var(--s-4); }
   #rsvp legend { font-family: var(--font-display); font-size: var(--step-2); padding: 0 0 var(--s-3); }
@@ -120,12 +120,12 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
   #rsvp .attend > span { font-weight: 600; }
   #rsvp .attend .check { align-items: center; min-height: 44px; }
   #rsvp .attend .check input { margin-top: 0; }
-  #rsvp select { font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: #fff; border: 1.5px solid #8a8f99; border-radius: var(--radius); padding: var(--s-3); width: 100%; }
+  #rsvp select { font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: var(--paper); border: 1.5px solid var(--field-line); border-radius: var(--radius); padding: var(--s-3); width: 100%; }
   #rsvp #people, #rsvp #children-list, #rsvp #partner-person { display: grid; gap: var(--s-5); }
   #rsvp .choice { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
   #rsvp .person { border-top: 1px solid var(--line); }
-  #rsvp .extra .person { padding-left: var(--s-4); border-left: 3px solid var(--surface); }
+  #rsvp .extra .person { background: var(--surface); padding: var(--s-4); border-top: 0; }
   #rsvp .remove { justify-self: start; min-height: 40px; font-size: var(--step-0); }
-  #rsvp .phase-note { background: var(--surface); border-left: 3px solid var(--accent); padding: var(--s-4); font-weight: 600; }
+  #rsvp .phase-note { background: var(--ink); color: var(--paper); padding: var(--s-4) var(--s-5); font-weight: 600; }
   #rsvp #people legend { font-size: var(--step-3); }
 </style>

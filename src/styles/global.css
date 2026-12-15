@@ -12,10 +12,15 @@
   --muted: #5a6372;
   --accent: #a8324c;
   --accent-ink: #ffffff;
+  --accent-hover: #8e2840;
+  --paper: #ffffff;       /* form fields, bright text on the board */
+  --field-line: #8a8f99;  /* input borders, 3.3:1 on paper */
+  --ok: #1f6b46;
   --board-bg: #16233a;
   --board-ink: #f0b847;
   --board-dim: #9aa6b8;
   --line: #cfc9bb;
+  --board-line: #2c3b55;
 
   --font-display: 'Gloock', Georgia, serif;
   --font-text: 'Source Sans 3', system-ui, sans-serif;
@@ -89,7 +94,7 @@ a:hover { color: var(--accent); }
 .btn:hover { background: var(--ink); color: var(--bg); }
 .btn:active { transform: translateY(1px); }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn--primary:hover { background: #8e2840; border-color: #8e2840; color: var(--accent-ink); }
+.btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); }
 .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
 
 /* Page header used by inner pages */
