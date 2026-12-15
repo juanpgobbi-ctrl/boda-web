@@ -1,5 +1,14 @@
 # Registro de cambios · boda-web
 
+## 2026-12-15 23:15 — Construir — Admin de invitados, link personal, código para guardar, tarjeta con QR
+- Pedido: "armar la pagina de admin donde cargamos los invitados, que cada invitado genere un link… que al elegir el invitado podamos preseleccionar en que idioma ven la web" · "dejar el codigo… para confirmar cualquier cambio… pero no para ver la web… con un qr" · "que se generen automaticamente las tarjetas… link, codigo y la tarjeta… para enviar por wpp… que en la lista figure si confirmaron o no y que tipo de menu" · "individuales o por pareja"
+- Antes: 805825b · Después: (este commit) (commits: 0aa8a12, 43a4535)
+- Archivos: functions/_lib/{link,code-format,open,access,admin,session,guard,http,validate}.ts, functions/i/[token].ts, functions/c/[code].ts, functions/admin/_middleware.ts, functions/api/admin/**, functions/api/{rsvp,invitation}.ts, functions/index.ts, db/schema.sql, src/pages/admin/index.astro, src/scripts/{admin,card-image,welcome,lang,rsvp}.ts, src/pages/[lang]/{index,rsvp}.astro, src/i18n/*.ts, astro.config.mjs, README.md, DESIGN.md, docs/BACKLOG.md, tests/
+- Por qué: invitaciones personalizadas sin escribir códigos para mirar; el código protege los cambios; tarjeta lista para WhatsApp; Turnstile eliminado (ya no hay entrada por código suelto).
+- Verificado: 53 tests; flujo local completo (crear, link → idioma + saludo, guardar sin código 403, con código y con QR OK, link nuevo revoca el anterior y su sesión, /c/CODIGO, CSV); admin sin Access → 404/401; QR decodificado con OpenCV; 375 px sin desborde.
+- Deshacer todo: `git revert --no-edit 805825b..HEAD`
+- Deshacer un archivo: `git checkout 805825b -- <ruta>` y commit
+
 ## 2026-12-15 22:40 — Construir + Auditar/Pulir — Llave única, +1 e hijos, dos plazos, tono, auditoría
 - Pedido: "que nadie pueda entrar y cambiar los datos de invitados ni que se agregue gente que no fue invitada personalmente… los hijos son ilimitados… no quiero que parezca una web publicitaria… corre todos los skills que tengo sobre webs… me gustan los dos plazos de confirmacion"
 - Antes: 69b48b0 · Después: 3492714 (commits: 17ac129, 3f57362, 7e0ac4c, 3492714)
