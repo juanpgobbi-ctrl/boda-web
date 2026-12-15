@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Board from '../../components/Board.astro';
+import { dict, href, langPaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Locale;
+const t = dict(lang);
+---
+<Base lang={lang}>
+  <section class="hero wrap">
+    <p class="kicker">{t.home.kicker}</p>
+    <h1 class="names">Juan <span class="amp">&amp;</span> Andreea</h1>
+    <p class="when"><span>{t.home.city}</span> <span class="dot" aria-hidden="true">·</span> <span>{t.home.date}</span></p>
+    <p class="note muted">{t.home.dateNote}</p>
+    <p class="intro read">{t.home.intro}</p>
+    <p class="actions">
+      <a class="btn btn--primary" href={href(lang, 'rsvp')}>{t.home.cta}</a>
+      <a class="btn" href={href(lang, 'travel')}>{t.home.ctaSecondary}</a>
+    </p>
+  </section>
+  <Board lang={lang} />
+</Base>
+
+<style>
+  .hero { padding-block: var(--s-8) var(--s-8); }
+  .kicker { font-weight: 600; color: var(--muted); }
+  .names { font-size: var(--step-4); line-height: 0.95; letter-spacing: -0.035em; margin-top: var(--s-3); }
+  .amp { color: var(--accent); }
+  .when { margin-top: var(--s-5); font-size: var(--step-2); font-weight: 600; }
+  .dot { color: var(--accent); padding-inline: var(--s-1); }
+  .note { margin-top: var(--s-1); }
+  .intro { margin-top: var(--s-6); font-size: var(--step-2); line-height: 1.45; max-width: 34ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+</style>

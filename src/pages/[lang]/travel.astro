@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, langPaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Locale;
+const t = dict(lang);
+const tr = t.travel;
+const sections = [
+  [tr.airTitle, tr.air], [tr.trainTitle, tr.train], [tr.carTitle, tr.car],
+  [tr.localTitle, tr.local], [tr.entryTitle, tr.entry], [tr.moneyTitle, tr.money],
+];
+// Rough door-to-door figures, to be checked before publishing.
+const alternatives = [
+  { code: 'BEG', city: 'Beograd', km: '170 km' },
+  { code: 'BUD', city: 'Budapest', km: '310 km' },
+  { code: 'OTP', city: 'București', km: '560 km' },
+];
+---
+<Base lang={lang} slug="travel" title={tr.title}>
+  <header class="page-head wrap">
+    <h1>{tr.title}</h1>
+    <p>{tr.intro}</p>
+  </header>
+  <div class="wrap cols">
+    {sections.map(([h, body]) => (
+      <section><h2>{h}</h2><p class="read">{body}</p></section>
+    ))}
+  </div>
+  <section class="wrap alt">
+    <h2>{tr.altTitle}</h2>
+    <ul>
+      {alternatives.map((a) => (
+        <li><span class="code">{a.code}</span><span>{a.city}</span><span class="muted tnum">{a.km}</span></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<style>
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--s-7) var(--s-6); }
+  .cols section + section { margin-top: 0; }
+  .cols h2 { margin-bottom: var(--s-3); }
+  .alt { margin-top: var(--s-8); }
+  .alt ul { list-style: none; padding: 0; margin: var(--s-4) 0 0; max-width: 32rem; }
+  .alt li { display: grid; grid-template-columns: 4rem 1fr auto; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); align-items: baseline; }
+  .code { font-weight: 600; letter-spacing: 0.08em; color: var(--accent); }
+</style>

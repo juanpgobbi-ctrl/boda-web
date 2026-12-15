@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, langPaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Locale;
+const t = dict(lang);
+// Recommendations are added from the admin area later (D1 table "stays") or here as static data.
+const stays: { name: string; area: string; price: string; url: string }[] = [];
+---
+<Base lang={lang} slug="stay" title={t.stay.title}>
+  <header class="page-head wrap">
+    <h1>{t.stay.title}</h1>
+    <p>{t.stay.intro}</p>
+  </header>
+  <div class="wrap">
+    {stays.length === 0 ? (
+      <p class="empty">{t.stay.empty}</p>
+    ) : (
+      <ul class="list">
+        {stays.map((s) => (
+          <li><h2>{s.name}</h2><p class="muted">{s.area} · {s.price}</p><a class="btn" href={s.url} rel="noopener noreferrer" target="_blank">{t.stay.book}</a></li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>
+<style>
+  .empty { font-family: var(--font-display); font-size: var(--step-2); color: var(--muted); padding: var(--s-7) var(--s-5); background: var(--surface); border-radius: var(--radius); max-width: 40rem; }
+  .list { list-style: none; padding: 0; display: grid; gap: var(--s-5); }
+</style>

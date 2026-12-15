@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, langPaths, type Locale } from '../../i18n';
+import { DESTINATIONS } from '../../data/wedding';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Locale;
+const t = dict(lang);
+---
+<Base lang={lang} slug="explore" title={t.explore.title}>
+  <header class="page-head wrap">
+    <h1>{t.explore.title}</h1>
+    <p>{t.explore.intro}</p>
+  </header>
+  <div class="wrap">
+    <p class="todo">{t.explore.wip}</p>
+    <table class="routes">
+      <caption class="visually-hidden">{t.explore.from}</caption>
+      <tbody>
+        {DESTINATIONS.map((d) => (
+          <tr class={d.kind}>
+            <th scope="row">{d.name}</th>
+            <td class="tnum">{d.days} {t.explore.days}</td>
+            <td class="muted">{d.how.map((m) => t.explore.modes[m]).join(' · ')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>
+<style>
+  .routes { width: 100%; max-width: 48rem; border-collapse: collapse; margin-top: var(--s-5); }
+  .routes th, .routes td { text-align: left; padding: var(--s-4) var(--s-3) var(--s-4) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  .routes th { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); }
+  .routes tr.abroad th::after { content: ' ↗'; color: var(--accent); font-family: var(--font-text); font-size: var(--step-0); }
+</style>

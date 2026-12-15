@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import Gated from '../../components/Gated.astro';
+import { dict, langPaths, type Locale } from '../../i18n';
+import { WEDDING } from '../../data/wedding';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Locale;
+const t = dict(lang);
+const text = { welcome: t.weekend.welcomeText, wedding: t.weekend.weddingText, lunch: t.weekend.lunchText };
+const dress = { welcome: t.weekend.dressWelcome, wedding: t.weekend.dressWedding, lunch: t.weekend.dressLunch };
+---
+<Base lang={lang} slug="weekend" title={t.weekend.title}>
+  <header class="page-head wrap">
+    <h1>{t.weekend.title}</h1>
+    <p>{t.weekend.intro}</p>
+  </header>
+  <ol class="stops wrap">
+    {WEDDING.events.map((e) => (
+      <li class="stop">
+        <p class="when tnum"><span>{t.board[e.day]}</span> <span>{e.time ?? '--:--'}</span></p>
+        <div>
+          <h2>{t.board[e.key]}</h2>
+          <p class="read">{text[e.key]}</p>
+          <p class="muted"><strong>{t.weekend.dress}:</strong> {dress[e.key]}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="wrap gate">
+    <Gated lang={lang} kind="events" note={t.weekend.gatedNote} cta={t.weekend.unlock} />
+  </div>
+</Base>
+<style>
+  .stops { list-style: none; padding: 0; margin-block: 0; position: relative; }
+  .stop { display: grid; grid-template-columns: 7rem 1fr; gap: var(--s-5); padding-block: var(--s-6); position: relative; }
+  .stop + .stop { border-top: 1px solid var(--line); }
+  .stop::before { content: ''; position: absolute; left: calc(7rem + var(--s-5) / 2 - 6px); top: calc(var(--s-6) + 0.55em); width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--accent); }
+  .when { font-weight: 600; font-size: var(--step-2); display: grid; align-content: start; line-height: 1.2; }
+  .when span:last-child { color: var(--muted); font-size: var(--step-1); }
+  .stop h2 { font-size: var(--step-3); margin-bottom: var(--s-3); padding-left: var(--s-4); }
+  .stop p { padding-left: var(--s-4); }
+  .stop p + p { margin-top: var(--s-3); }
+  .gate { margin-top: var(--s-6); }
+  @media (max-width: 560px) {
+    .stop { grid-template-columns: 1fr; gap: var(--s-2); }
+    .stop::before { display: none; }
+    .when { display: flex; gap: var(--s-3); }
+    .stop h2, .stop p { padding-left: 0; }
+  }
+</style>
