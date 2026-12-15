@@ -1,5 +1,13 @@
 # Registro de cambios · boda-web
 
+## 2026-12-15 — Construir — Backlog de ideas + esbozos (calendario, cuestionario de viaje)
+- Pedido: "ideas que no tienen que ser ahora pero para no olvidarme, si podes ir ya esbozando cosas hacelo, y lo que queda pendiente anda anotandolo como pendientes"
+- Antes: 84427bd · Después: de8a585
+- Archivos: docs/BACKLOG.md (nuevo), src/lib/calendar.ts (nuevo), src/data/trip-quiz.ts (nuevo), tests/calendar.test.ts, tests/trip-quiz.test.ts
+- Por qué: dejar registradas las ideas y adelantar las piezas que no dependen de decisiones. Todavía no están conectadas a ninguna página.
+- Verificado: 36 tests OK.
+- Deshacer todo: `git revert --no-edit 84427bd..de8a585`
+
 ## 2026-12-15 20:10 — Construir — Estructura completa + diseño «tablero de salidas»
 - Pedido: "para la web quiero que compremos un dominio, hacer una web en serio, con buena seguridad y demas, quiero que avances con la estructura … y crees algun diseno de como la harias"
 - Antes: 24e942d · Después: 5947a50 (commits: 6844f33, 30a6c59, 0e40a97, 5947a50)
