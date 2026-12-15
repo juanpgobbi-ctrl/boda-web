@@ -36,16 +36,18 @@ preloaded. Built: `/i/<token>`, derived code, view/edit session, admin page, pri
   changes since the last reply.
 - Provider: an EU-friendly transactional email service with a free tier (to choose when we go live).
   The API key is a Cloudflare secret, never in the repo.
-- The list of confirmed guests is the admin page (✅ built: list, replies, CSV, behind Cloudflare Access).
+- The list of confirmed guests is the admin page (✅ built: list, replies, Excel export with filters and a Summary sheet, CSV, behind Cloudflare Access).
   Optional: a weekly summary email instead of one per reply.
 
-## 5. "Coming from far away?" trip quiz · 🟢
-- `src/data/trip-quiz.ts`: 5 questions (how long, from where, Europe before?, Eastern Europe/Romania
-  before?, cities or nature) and a scoring of destinations.
-- Recommendations favour places with **frequent transport between them**, so guests can adjust dates
-  freely. Each destination has a `flexibility` score (how many daily connections).
-- Waiting on: descriptions per destination in 4 languages, checking real connections (Rome2Rio) before
-  publishing, and the page that shows the questions one at a time.
+## 5. "Before or after the wedding" planner · ✅ built 15.12.2026
+- Page `explore`: four questions open one after the other (from where → how many days → how far → what
+  they enjoy). Where they travel from preselects days and distance (Germany → a week in Romania, Spain →
+  Eastern Europe, Argentina → 2+ weeks across Europe, Romania → around Timișoara); everything stays editable.
+- Data in `src/data/explore.ts`: 39 places in four rings (Timișoara and around, Romania, Eastern Europe,
+  all of Europe) tagged cities / nature / beach, and 8 sample routes. Texts in 4 languages.
+- Answers live in the URL, so a result can be shared. Without JavaScript everything is listed.
+- Pending before publishing: re-check travel times and TSR flights in spring 2028 (Wizz routes change),
+  and whether the Transfăgărășan opens before the wedding that year. Photos per place: later, if any.
 
 ## 6. Reply early, extras later · ✅ approved by Juan and built 15.12.2026
 - Two deadlines instead of one:

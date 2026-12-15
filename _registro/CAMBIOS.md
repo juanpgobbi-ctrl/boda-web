@@ -1,5 +1,14 @@
 # Registro de cambios · boda-web
 
+## 2026-12-15 23:40 — Construir — Planificador «antes o después de la boda» y Excel de invitados
+- Pedido: "la parte de que hacer y ver en los alrededores quiero que sea mas profunda… que se vaya abriendo segun opciones… al exportar la lista de invitados que sea en un excel, donde pueda ordenar asi veo cuantos vegetarianos, cuantos ninos"
+- Antes: 53ee872 · Después: (este commit) (commits: 37af0ea)
+- Archivos: src/data/explore.ts (nuevo), src/pages/[lang]/explore.astro, src/scripts/explore.ts (nuevo), src/i18n/*.ts (bloque explore), src/data/wedding.ts (sin DESTINATIONS), src/scripts/{xlsx,guest-xlsx}.ts (nuevos), src/scripts/admin.ts, src/pages/admin/index.astro, package.json (fflate 0.8.4), tests/xlsx.test.ts; git rm src/data/trip-quiz.ts y su test; README.md, docs/BACKLOG.md
+- Por qué: cada invitado arma su viaje según de dónde viene y cuántos días tiene; el Excel permite filtrar y contar menús, niños y respuestas.
+- Verificado: build OK, 52 tests; planificador en es/de/ro a 375 y 1440 px sin desborde ni errores de consola; estado restaurado desde la URL; Excel bajado del admin abierto con openpyxl y recalculado en LibreOffice (conteos correctos).
+- Deshacer todo: `git revert --no-edit 53ee872..HEAD`
+- Deshacer un archivo: `git checkout 53ee872 -- <ruta>` y commit
+
 ## 2026-12-15 23:15 — Construir — Admin de invitados, link personal, código para guardar, tarjeta con QR
 - Pedido: "armar la pagina de admin donde cargamos los invitados, que cada invitado genere un link… que al elegir el invitado podamos preseleccionar en que idioma ven la web" · "dejar el codigo… para confirmar cualquier cambio… pero no para ver la web… con un qr" · "que se generen automaticamente las tarjetas… link, codigo y la tarjeta… para enviar por wpp… que en la lista figure si confirmaron o no y que tipo de menu" · "individuales o por pareja"
 - Antes: 805825b · Después: (este commit) (commits: 0aa8a12, 43a4535)

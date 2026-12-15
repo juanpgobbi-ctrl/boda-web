@@ -25,7 +25,7 @@ Design: see `DESIGN.md` (the departures board).
 Create and edit invitations (name the guests see, first language, side, group, events, one person or a couple, +1,
 children we already know, personal note, internal notes). Saving a new invitation opens it ready to send: the link
 (code included), the code, and the card as an image (QR + code + short link `/c/<CODE>`) to share on WhatsApp,
-download or print. The list shows, per person, yes/no and menu; the header counts menus. CSV export.
+download or print. The list shows, per person, yes/no and menu; the header counts menus. Excel export (one row per person, filters on every column, Summary sheet with counts); CSV too.
 The card layout lives in `src/scripts/card-image.ts` (provisional design).
 Protected twice: Cloudflare Access in front of `/admin*` and `/api/admin*` (email one-time code), and every
 request checks the Access JWT (`ACCESS_TEAM`, `ACCESS_AUD`) and that the email is in `ADMIN_EMAILS`.
