@@ -1,36 +1,155 @@
 ---
+// Explore planner: four questions (from where, how many days, how far, what they like) open one after the other and
+// filter sample routes and places. Without JavaScript every route and place is listed, grouped by how far it is.
 import Base from '../../layouts/Base.astro';
 import { dict, langPaths, type Locale } from '../../i18n';
-import { DESTINATIONS } from '../../data/wedding';
+import { DAYS, DAY_RANGE, LIKES, ORIGINS, PLACES, PRESET, ROUTES, SCOPES, type Mode } from '../../data/explore';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
 const t = dict(lang);
+const x = t.explore;
+const regions = new Intl.DisplayNames([lang], { type: 'region' });
+const country = (codes: string) => codes.split(' ').map((c) => regions.of(c)).join(' · ');
+const span = ([a, b]: [number, number]) => (a === b ? `${a} ${a === 1 ? x.day : x.days}` : `${a}–${b} ${x.days}`);
+const how = (h: [Mode, string][]) => h.map(([m, time]) => (time ? `${x.modes[m]} ${lang === 'en' ? time : time.replace('.', ',')}` : x.modes[m])).join(' · ');
+const config = { presets: PRESET, ranges: DAY_RANGE };
 ---
-<Base lang={lang} slug="explore" title={t.explore.title}>
+<Base lang={lang} slug="explore" title={x.title}>
   <header class="page-head wrap">
-    <h1>{t.explore.title}</h1>
-    <p>{t.explore.intro}</p>
+    <h1>{x.title}</h1>
+    <p>{x.intro}</p>
   </header>
-  <div class="wrap">
-    <p class="todo">{t.explore.wip}</p>
-    <table class="routes">
-      <caption class="visually-hidden">{t.explore.from}</caption>
-      <tbody>
-        {DESTINATIONS.map((d) => (
-          <tr class={d.kind}>
-            <th scope="row">{d.name}</th>
-            <td class="tnum">{d.days} {t.explore.days}</td>
-            <td class="muted">{d.how.map((m) => t.explore.modes[m]).join(' · ')}</td>
-          </tr>
+
+  <form id="planner" class="planner wrap" data-config={JSON.stringify(config)}>
+    <fieldset class="step" data-step="from">
+      <legend>{x.qFrom}</legend>
+      <div class="chips">
+        {ORIGINS.map((o) => <label class="chip"><input type="radio" name="from" value={o} />{x.from[o]}</label>)}
+      </div>
+    </fieldset>
+    <fieldset class="step" data-step="days">
+      <legend>{x.qDays}</legend>
+      <div class="chips">
+        {DAYS.map((d) => <label class="chip"><input type="radio" name="days" value={d} />{x.daysOpt[d]}</label>)}
+      </div>
+    </fieldset>
+    <fieldset class="step" data-step="scope">
+      <legend>{x.qScope}</legend>
+      <div class="chips chips--scope">
+        {SCOPES.map((s) => (
+          <label class="chip"><input type="radio" name="scope" value={s} /><span>{x.scope[s]}<small>{x.scopeNote[s]}</small></span></label>
         ))}
-      </tbody>
-    </table>
+      </div>
+    </fieldset>
+    <fieldset class="step" data-step="likes">
+      <legend>{x.qLikes} <span class="hint">{x.likesHint}</span></legend>
+      <div class="chips">
+        {LIKES.map((l) => <label class="chip"><input type="checkbox" name="likes" value={l} />{x.likes[l]}</label>)}
+      </div>
+    </fieldset>
+    <p class="planner-foot"><button class="btn" type="reset" id="planner-reset" hidden>{x.reset}</button></p>
+  </form>
+
+  <div id="results" class="wrap results" aria-live="polite">
+    <p class="muted small">{x.note}</p>
+
+    <section id="routes" class="routes" aria-labelledby="routes-title">
+      <h2 id="routes-title">{x.routesTitle}</h2>
+      <ol>
+        {ROUTES.map((r) => (
+          <li class="route" data-scope={r.scope} data-min={r.days[0]} data-max={r.days[1]} data-likes={r.likes.join(' ')}>
+            <div class="route-head">
+              <h3>{r.title[lang]}</h3>
+              <span class="tnum route-days">{span(r.days)}</span>
+            </div>
+            <p class="stops">
+              {r.stops.map(([name, n], i) => (
+                <span class="stop">{i > 0 && <span class="arrow" aria-hidden="true">→</span>}{name}{n > 0 && <span class="tnum dim"> {n}</span>}</span>
+              ))}
+            </p>
+            <p class="route-text">{r.text[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="places" aria-labelledby="places-title">
+      <h2 id="places-title">{x.placesTitle}</h2>
+      {SCOPES.map((s) => (
+        <section class="scope" data-scope={s} aria-labelledby={`scope-${s}`}>
+          <h3 id={`scope-${s}`}>{x.scope[s]}</h3>
+          <ul>
+            {PLACES.filter((p) => p.scope === s).map((p) => (
+              <li class="place" data-min={p.days[0]} data-likes={p.likes.join(' ')}>
+                <div class="place-name">
+                  <strong>{p.name}</strong>
+                  <span class="muted">{country(p.country)}</span>
+                </div>
+                <p class="place-text">{p.text[lang]}</p>
+                <p class="place-meta">
+                  <span class="tnum">{span(p.days)}</span>
+                  <span>{how(p.how)}</span>
+                  <span>{p.likes.map((l) => x.likes[l]).join(' · ')}</span>
+                  <span class="long" hidden>{x.longer}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p id="none" class="none" hidden>{x.none}</p>
+    </section>
   </div>
+  <script src="../../scripts/explore.ts"></script>
 </Base>
+
 <style>
-  .routes { width: 100%; max-width: 48rem; border-collapse: collapse; margin-top: var(--s-5); }
-  .routes th, .routes td { text-align: left; padding: var(--s-4) var(--s-3) var(--s-4) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-  .routes th { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); }
-  .routes tr.abroad th::after { content: ' ↗'; color: var(--accent); font-family: var(--font-text); font-size: var(--step-0); }
+  .planner { display: grid; gap: var(--s-6); margin-block: var(--s-6) var(--s-7); }
+  .step { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-3); min-width: 0; }
+  .step legend { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.1; padding: 0 0 var(--s-3); }
+  .step .hint { font-family: var(--font-text); font-size: var(--step-0); color: var(--muted); margin-left: var(--s-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .chips--scope { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .chip { position: relative; display: flex; align-items: center; min-height: 44px; padding: var(--s-2) var(--s-4);
+    border: 1.5px solid var(--field-line); border-radius: var(--radius); background: var(--paper); cursor: pointer;
+    font-weight: 600; transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; }
+  .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span { display: grid; gap: 2px; }
+  .chip small { font-weight: 400; font-size: var(--step-0); color: var(--muted); }
+  .chip:hover { border-color: var(--ink); }
+  .chip:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .chip:has(:checked) { background: var(--board-bg); color: var(--paper); border-color: var(--board-bg); }
+  .chip:has(:checked) small { color: var(--board-ink); }
+  .planner-foot { margin: 0; }
+
+  .results { display: grid; gap: var(--s-7); padding-bottom: var(--s-9); }
+  .results h2 { font-size: var(--step-3); margin-bottom: var(--s-4); }
+  .routes ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+  .route { background: var(--board-bg); color: var(--board-dim); padding: var(--s-5); display: grid; gap: var(--s-3); }
+  .route-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-2) var(--s-5); }
+  .route h3 { color: var(--paper); font-size: var(--step-2); }
+  .route-days { color: var(--board-ink); font-weight: 600; }
+  .stops { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: 0; color: var(--board-ink); font-weight: 600; }
+  .stops .arrow { margin-right: var(--s-3); color: var(--board-dim); }
+  .stops .dim { color: var(--board-dim); }
+  .route-text { margin: 0; color: var(--paper); max-width: 60ch; }
+
+  .scope { margin-bottom: var(--s-6); }
+  .scope h3 { font-family: var(--font-text); font-weight: 600; font-size: var(--step-1); color: var(--muted);
+    padding-bottom: var(--s-2); border-bottom: 2px solid var(--ink); }
+  .scope ul { list-style: none; margin: 0; padding: 0; }
+  .place { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: var(--s-1) var(--s-6); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .place-name { display: grid; align-content: start; }
+  .place-name strong { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.1; }
+  .place-text { margin: 0; max-width: 62ch; }
+  .place-meta { grid-column: 2; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--step-0); color: var(--muted); }
+  .place-meta .tnum { color: var(--ink); font-weight: 600; }
+  .place-meta .long { color: var(--accent); font-weight: 600; }
+  .place.is-long .place-name strong { color: var(--muted); }
+  .none { font-weight: 600; }
+  @media (max-width: 720px) {
+    .place { grid-template-columns: 1fr; }
+    .place-meta { grid-column: 1; }
+  }
 </style>

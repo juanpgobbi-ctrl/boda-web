@@ -24,23 +24,5 @@ export const WEDDING = {
 
 export type Mode = 'train' | 'bus' | 'car' | 'plane';
 
-export interface Destination {
-  name: string;
-  days: string;
-  how: Mode[];
-  kind: 'romania' | 'abroad';
-}
 
 // Structure for the "Explore" page. Descriptions will be written later.
-export const DESTINATIONS: Destination[] = [
-  { name: 'Timișoara', days: '1', how: [], kind: 'romania' },
-  { name: 'Clisura Dunării', days: '1–2', how: ['car'], kind: 'romania' },
-  { name: 'Băile Herculane', days: '1', how: ['train', 'car'], kind: 'romania' },
-  { name: 'Sibiu', days: '2', how: ['train', 'car'], kind: 'romania' },
-  { name: 'Brașov · Bran · Sighișoara', days: '2–3', how: ['train', 'car'], kind: 'romania' },
-  { name: 'București', days: '1–2', how: ['plane', 'train'], kind: 'romania' },
-  { name: 'Maramureș', days: '2–3', how: ['car'], kind: 'romania' },
-  { name: 'Beograd', days: '1–2', how: ['bus', 'car'], kind: 'abroad' },
-  { name: 'Budapest', days: '2', how: ['train', 'bus', 'car'], kind: 'abroad' },
-  { name: 'Wien', days: '2', how: ['train', 'plane'], kind: 'abroad' },
-];

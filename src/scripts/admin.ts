@@ -1,6 +1,7 @@
 // Admin page: list, create and edit invitations; copy links; print invitation cards with a QR code.
 // Everything is rendered with DOM APIs and textContent (never innerHTML).
 import { cardFileName, renderCard, toPng } from './card-image';
+import { guestFileName, guestWorkbook } from './guest-xlsx';
 
 type EventKey = 'welcome' | 'wedding' | 'lunch';
 type Lang = 'en' | 'es' | 'ro' | 'de';
@@ -279,6 +280,13 @@ function init(root: HTMLElement) {
   window.addEventListener('afterprint', () => $('print-root').replaceChildren());
   $('close-card').addEventListener('click', () => cardDialog.close());
 
+  $('excel').addEventListener('click', () => {
+    const file = new Blob([guestWorkbook(households)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(file);
+    (el('a', { href: url, download: guestFileName() }) as HTMLAnchorElement).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    say('Excel downloaded: filter or sort any column; the Summary sheet counts menus, children and replies.');
+  });
   $('new').addEventListener('click', () => openEditor(null));
   $('search').addEventListener('input', renderRows);
   load();
