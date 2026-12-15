@@ -45,6 +45,7 @@ export default {
     errInvalid: 'Nu am găsit acest cod. Verifică-l pe invitație.',
     errLimited: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.',
     errNetwork: 'Ceva n-a mers. Încearcă din nou.',
+    errAge: 'Te rugăm să scrii vârsta fiecărui copil (0–17).', errDates: 'Data plecării este înaintea datei sosirii.', errDuplicate: 'Această persoană este deja pe invitație. Reîncarcă pagina și verifică.', errConsent: 'Bifează căsuța ca să fii de acord să păstrăm răspunsul.',
     errPlusOne: 'Pe această invitație se poate adăuga un singur partener.', errChildren: 'Pe această invitație nu se pot adăuga copii. Scrie-ne dacă e o greșeală.', errName: 'Scrie numele fiecărei persoane pe care o adaugi.', errLocked: 'Confirmarea pentru nuntă s-a închis: nu se mai pot adăuga sau scoate persoane.',
     hello: 'Bună', invitedTo: 'Ești invitat/ă la',
     attends: 'Participă', yes: 'Da', no: 'Nu',

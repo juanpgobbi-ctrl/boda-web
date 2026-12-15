@@ -44,6 +44,7 @@ export default {
     errInvalid: 'We could not find this code. Check it against your invitation.',
     errLimited: 'Too many attempts. Please wait a few minutes and try again.',
     errNetwork: 'Something went wrong. Please try again.',
+    errAge: 'Please give the age of each child (0–17).', errDates: 'The departure date is before the arrival date.', errDuplicate: 'This person is already on your invitation. Reload the page and check.', errConsent: 'Please tick the box to agree that we store your reply.',
     errPlusOne: 'Only one partner can be added to this invitation.', errChildren: 'Children cannot be added to this invitation. Write to us if this is a mistake.', errName: 'Please write the name of everyone you add.', errLocked: 'The wedding reply is closed, so people can no longer be added or removed.',
     hello: 'Hello', invitedTo: 'You are invited to',
     attends: 'Will attend', yes: 'Yes', no: 'No',

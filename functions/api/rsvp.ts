@@ -41,15 +41,21 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!result.ok) return error(result.error, 422);
 
   const r = result.reply;
-  await env.DB.batch([
-    ...peopleStatements(env.DB, id, result),
-    env.DB.prepare(
-      `INSERT INTO replies (household_id, arrival, departure, staying, need_help, shuttle, contact, song, message, consent_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-       ON CONFLICT(household_id) DO UPDATE SET arrival = excluded.arrival, departure = excluded.departure, staying = excluded.staying,
-         need_help = excluded.need_help, shuttle = excluded.shuttle, contact = excluded.contact, song = excluded.song,
-         message = excluded.message, consent_at = excluded.consent_at, updated_at = datetime('now'), changes = replies.changes + 1`,
-    ).bind(id, r.arrival, r.departure, r.staying, r.needHelp, r.shuttle, r.contact, r.song, r.message),
-  ]);
+  try {
+    await env.DB.batch([
+      ...peopleStatements(env.DB, id, result),
+      env.DB.prepare(
+        `INSERT INTO replies (household_id, arrival, departure, staying, need_help, shuttle, contact, song, message, consent_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+         ON CONFLICT(household_id) DO UPDATE SET arrival = excluded.arrival, departure = excluded.departure, staying = excluded.staying,
+           need_help = excluded.need_help, shuttle = excluded.shuttle, contact = excluded.contact, song = excluded.song,
+           message = excluded.message, consent_at = excluded.consent_at, updated_at = datetime('now'), changes = replies.changes + 1`,
+      ).bind(id, r.arrival, r.departure, r.staying, r.needHelp, r.shuttle, r.contact, r.song, r.message),
+    ]);
+  } catch (e) {
+    // The batch is one transaction: a unique-index hit (double submit, same name twice) changes nothing.
+    if (String(e).includes('UNIQUE')) return error('duplicate', 409);
+    throw e;
+  }
   return json({ ok: true, phase });
 };

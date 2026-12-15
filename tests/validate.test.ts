@@ -52,11 +52,14 @@ describe('+1 and children', () => {
     const flood = Array.from({ length: MAX_CHILDREN + 1 }, (_, i) => child(`Kid ${i}`));
     expect(validateReply(body({ added: flood }), h, rows.slice(0, 1), 'open')).toEqual({ ok: false, error: 'children' });
   });
-  it('needs a name, and keeps a valid child age only', () => {
-    expect(validateReply(body({ added: [{ kind: 'child', name: '  ' }] }), h, rows, 'open')).toEqual({ ok: false, error: 'name' });
+  it('needs a name, and a child age between 0 and 17 (no adults through the children list)', () => {
+    expect(validateReply(body({ added: [{ kind: 'child', name: '  ', age: '3' }] }), h, rows, 'open')).toEqual({ ok: false, error: 'name' });
     expect(validateReply(body({ added: [{ kind: 'adult', name: 'X' }] }), h, rows, 'open')).toEqual({ ok: false, error: 'name' });
-    const r = validateReply(body({ added: [{ kind: 'child', name: 'Ty', age: '40' }] }), h, rows, 'open');
-    expect(r.ok && r.added[0].age).toBe(null);
+    for (const age of ['40', '18', '', undefined, '2.5', '-1']) {
+      expect(validateReply(body({ added: [{ kind: 'child', name: 'Ty', age }] }), h, rows, 'open')).toEqual({ ok: false, error: 'age' });
+    }
+    const r = validateReply(body({ added: [{ kind: 'child', name: 'Ty', age: '0' }] }), h, rows, 'open');
+    expect(r.ok && r.added[0].age).toBe(0);
   });
   it('lets a guest correct the name of someone they added', () => {
     const r = validateReply(body({ people: { 2: { name: 'Leon' } } }), h, rows, 'open');

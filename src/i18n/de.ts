@@ -45,6 +45,7 @@ export default {
     errInvalid: 'Diesen Code haben wir nicht gefunden. Bitte mit der Einladung vergleichen.',
     errLimited: 'Zu viele Versuche. Bitte ein paar Minuten warten und erneut versuchen.',
     errNetwork: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.',
+    errAge: 'Bitte das Alter jedes Kindes angeben (0–17).', errDates: 'Das Abreisedatum liegt vor dem Anreisedatum.', errDuplicate: 'Diese Person ist schon auf eurer Einladung. Bitte Seite neu laden und prüfen.', errConsent: 'Bitte das Kästchen ankreuzen, damit wir eure Antwort speichern dürfen.',
     errPlusOne: 'Zu dieser Einladung kann nur eine Begleitung hinzugefügt werden.', errChildren: 'Zu dieser Einladung können keine Kinder hinzugefügt werden. Schreibt uns, falls das ein Fehler ist.', errName: 'Bitte den Namen jeder Person angeben, die ihr hinzufügt.', errLocked: 'Die Zusage zur Hochzeit ist geschlossen, es können keine Personen mehr hinzugefügt oder entfernt werden.',
     hello: 'Hallo', invitedTo: 'Ihr seid eingeladen zu',
     attends: 'Kommt', yes: 'Ja', no: 'Nein',

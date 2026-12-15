@@ -45,6 +45,7 @@ export default {
     errInvalid: 'No encontramos este código. Revisalo en tu invitación.',
     errLimited: 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
     errNetwork: 'Algo salió mal. Probá de nuevo.',
+    errAge: 'Poné la edad de cada hijo/a (0 a 17).', errDates: 'La fecha de salida es anterior a la de llegada.', errDuplicate: 'Esta persona ya está en tu invitación. Recargá la página y revisá.', errConsent: 'Marcá la casilla para aceptar que guardemos tu respuesta.',
     errPlusOne: 'En esta invitación se puede sumar una sola pareja.', errChildren: 'En esta invitación no se pueden sumar hijos. Escribinos si es un error.', errName: 'Escribí el nombre de cada persona que sumes.', errLocked: 'La confirmación de la boda está cerrada: ya no se puede sumar ni quitar gente.',
     hello: 'Hola', invitedTo: 'Estás invitado/a a',
     attends: 'Asiste', yes: 'Sí', no: 'No',

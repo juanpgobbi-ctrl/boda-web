@@ -17,22 +17,22 @@ The site guides guests one step at a time instead of showing everything at once.
 - Waiting on: the date (`WEDDING.date`) and the exact times. The button stays hidden until both exist.
 - The `.ics` is generated in the browser, so no address leaves the server unless the guest is signed in.
 
-## 2. Easy sign-up: name, email, password · ⚪ (recommendation: email link instead of a password)
-Juan's idea: guests register with name, email and a password they choose.
-- A password means storing hashes, a "forgot password" flow, and people forgetting it between now and 2028.
-- **Recommended:** keep the printed code for the first visit, then ask only for an email. From then on the
-  guest signs in with a one-time link sent to that email ("magic link"). Same ease, nothing to remember, no
-  password database to protect.
-- Needs: an email sender (see 4). Decide: password vs email link.
+## 2. Access: one personal key per invitation · ✅ decided 15.12.2026, built
+Juan: "que nadie pueda entrar y cambiar los datos de invitados ni que se agregue gente que no fue invitada".
+- **Decision:** the personal code / link (`/rsvp/?c=CODE`) *is* the key. No separate user + password:
+  it is already unique, printed on the card, and works as an easy password. Session cookie for 60 days.
+- Guessing is not practical: ~594 million codes, Turnstile, 8 failed attempts per 15 min → blocked.
+- The rest of the site is public; only the reply form, gift details and exact addresses need the code.
+- Optional later: guest adds an email → sign-in by one-time link (needs 4). Not needed for security.
 
-## 3. Plus-one and children · ⚪
-Juan's idea: on replying, the guest chooses "alone or +1", and adds as many children as they want.
-- Sketch: each invitation has `plus_one_allowed` (yes/no) and `children_allowed` (yes/no). The form shows
-  "Alone / With a partner" if allowed, and "Add a child" (name + age) repeatable if allowed.
-- Open question: an **unlimited** number of children is a budget and seating risk (catering is per head).
-  Options: unlimited · a maximum per invitation · children only where we enable it. Decide.
-- Changes needed: `people` rows created by the guest (today only we create them), validation of the new
-  limits, and a test that a guest cannot add adults beyond the +1.
+## 3. Plus-one and children · ✅ built 15.12.2026
+- People we invite are fixed: guests cannot rename or remove them.
+- `plus_one_allowed`: the guest may add **one** partner (name). `children_allowed`: **unlimited** children
+  (Juan, 15.12.2026), each with name and age 0–17 — an age is required so the children list cannot be
+  used to add adults. Technical ceiling of 30 only against scripted abuse.
+- Double submits cannot duplicate people (unique indexes in D1).
+- **Still trust-based:** a guest with children allowed could invent a child. That is why the admin list
+  and the email on every reply (4) matter: we see who was added and can remove it.
 
 ## 4. Email to us on each reply + list of confirmed guests · 🟡
 - On every saved reply, the API sends Juan and Andreea a short email: household, who comes to what,
@@ -50,13 +50,13 @@ Juan's idea: on replying, the guest chooses "alone or +1", and adds as many chil
 - Waiting on: descriptions per destination in 4 languages, checking real connections (Rome2Rio) before
   publishing, and the page that shows the questions one at a time.
 
-## 6. Reply early, extras later · 🟡
+## 6. Reply early, extras later · ✅ approved by Juan and built 15.12.2026
 - Two deadlines instead of one:
   - `RSVP_DEADLINE` (e.g. 15.04.2028): coming to the wedding yes/no, menu, children, +1.
   - `EXTRAS_DEADLINE` (e.g. 25.05.2028): Friday welcome, Sunday lunch, Saturday shuttle, arrival/departure.
 - After the first deadline the wedding part is read-only; the extras stay editable until the second.
 - A reminder email about the extras ~4 weeks before (needs 4).
-- Changes needed: `isClosed` split in two, validation that ignores locked fields, tests.
+- Built: `currentPhase()` in Timișoara time, form locks per phase, tests. Still to do: the reminder email.
 
 ## 7. Getting from the airport, trains and buses · 🟡
 - The travel page asks "Where are you coming from?" (Timișoara airport, Belgrade, Budapest, Bucharest,

@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS people (
   diet          TEXT                              -- health data: minimal, deleted after the wedding
 );
 CREATE INDEX IF NOT EXISTS people_household ON people(household_id);
+-- Guards against double submits: one guest-added partner per invitation, no guest-added name twice.
+CREATE UNIQUE INDEX IF NOT EXISTS one_plus_one ON people(household_id) WHERE is_plus_one = 1 AND added_by_guest = 1;
+CREATE UNIQUE INDEX IF NOT EXISTS guest_added_name ON people(household_id, name COLLATE NOCASE) WHERE added_by_guest = 1;
 
 CREATE TABLE IF NOT EXISTS replies (
   household_id  INTEGER PRIMARY KEY REFERENCES households(id) ON DELETE CASCADE,

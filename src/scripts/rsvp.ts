@@ -77,11 +77,15 @@ function init(root: HTMLElement) {
     const err = $('reply-error');
     const ok = $('reply-ok');
     err.hidden = true; ok.hidden = true;
+    const submit = replyForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true; // no double submits
     const res = await post('/api/rsvp', collect());
+    if (submit) submit.disabled = false;
     if (res.ok) { show(ok, s.saved); return loadInvitation(); }
     const body = await res.json().catch(() => ({}));
     const messages: Record<string, string> = {
-      plusOne: s.errPlusOne, children: s.errChildren, name: s.errName, locked: s.errLocked, closed: s.closed,
+      plusOne: s.errPlusOne, children: s.errChildren, name: s.errName, age: s.errAge, dates: s.errDates,
+      duplicate: s.errDuplicate, consent: s.errConsent, locked: s.errLocked, closed: s.closed,
     };
     show(err, messages[body.error] ?? s.errNetwork);
   });
@@ -168,7 +172,7 @@ function init(root: HTMLElement) {
       fs.append(labelled(name, kind === 'plusOne' ? s.partnerName : s.childName));
     }
     if (kind === 'child') {
-      const age = el('input', { name: `${key}.age`, type: 'number', min: '0', max: '17', inputmode: 'numeric' }) as HTMLInputElement;
+      const age = el('input', { name: `${key}.age`, type: 'number', min: '0', max: '17', step: '1', inputmode: 'numeric', required: '' }) as HTMLInputElement;
       age.value = p.age === null ? '' : String(p.age);
       fs.append(labelled(age, s.childAge));
     }
@@ -197,6 +201,7 @@ function init(root: HTMLElement) {
       remove.addEventListener('click', () => {
         if (key.startsWith('p')) removed.add(Number(key.slice(1)));
         fs.remove();
+        $('add-child').focus(); // keep keyboard focus in the form
       });
       fs.append(remove);
     }

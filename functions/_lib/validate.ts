@@ -61,15 +61,17 @@ function answer(p: Raw, events: EventKey[], isChild: boolean): Answer {
   return { attends, menu, diet: str(p.diet, 200) };
 }
 
-function readAdded(added: unknown[], events: EventKey[]): NewPerson[] | null {
+function readAdded(added: unknown[], events: EventKey[]): NewPerson[] | 'name' | 'age' {
   const out: NewPerson[] = [];
   for (const item of added) {
-    if (!item || typeof item !== 'object') return null;
+    if (!item || typeof item !== 'object') return 'name';
     const p = item as Raw;
     const kind = p.kind === 'plusOne' || p.kind === 'child' ? p.kind : null;
     const name = str(p.name, 80);
-    if (!kind || !name) return null;
-    out.push({ kind, name, age: kind === 'child' ? childAge(p.age) : null, ...answer(p, events, kind === 'child') });
+    if (!kind || !name) return 'name';
+    const age = kind === 'child' ? childAge(p.age) : null;
+    if (kind === 'child' && age === null) return 'age'; // a "child" must be 0–17: no adult slots via the children list
+    out.push({ kind, name, age, ...answer(p, events, kind === 'child') });
   }
   return out;
 }
@@ -106,7 +108,7 @@ export function validateReply(body: unknown, h: HouseholdRow, rows: PersonRow[],
   });
 
   const newPeople = readAdded(added, events);
-  if (!newPeople) return { ok: false, error: 'name' };
+  if (typeof newPeople === 'string') return { ok: false, error: newPeople };
 
   const guestRows = kept.filter((r) => r.added_by_guest === 1);
   const plusOnes = guestRows.filter((r) => r.is_plus_one === 1).length + newPeople.filter((p) => p.kind === 'plusOne').length;
