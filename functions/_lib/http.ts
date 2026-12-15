@@ -1,0 +1,50 @@
+import { readCookie, verifySession } from './session';
+
+export interface Env {
+  DB: D1Database;
+  SESSION_SECRET: string;   // wrangler secret, ≥ 32 chars
+  CODE_PEPPER: string;      // wrangler secret
+  IP_SALT: string;          // wrangler secret
+  TURNSTILE_SECRET: string; // wrangler secret
+  RSVP_DEADLINE?: string;   // "2028-04-15"
+  GIFT_HOLDER?: string;     // gated gift details, set as secrets
+  GIFT_IBAN?: string;
+  GIFT_BIC?: string;
+  EVENT_DETAILS?: string;   // JSON with exact addresses, served only to guests
+}
+
+export const MAX_BODY = 16 * 1024;
+
+export function json(data: unknown, status = 200, headers: HeadersInit = {}): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
+  });
+}
+
+export const error = (code: string, status: number) => json({ error: code }, status);
+
+/** Rejects cross-site POSTs (defence in depth on top of SameSite=Strict). */
+export function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get('Origin');
+  if (!origin) return false;
+  return origin === new URL(request.url).origin;
+}
+
+export async function readJson<T>(request: Request): Promise<T | null> {
+  const len = Number(request.headers.get('Content-Length') ?? '0');
+  if (len > MAX_BODY) return null;
+  if (!(request.headers.get('Content-Type') ?? '').startsWith('application/json')) return null;
+  const text = await request.text();
+  if (text.length > MAX_BODY) return null;
+  try { return JSON.parse(text) as T; } catch { return null; }
+}
+
+export async function currentHousehold(request: Request, env: Env): Promise<number | null> {
+  return verifySession(readCookie(request), env.SESSION_SECRET);
+}
+
+export function isClosed(env: Env, now = new Date()): boolean {
+  const deadline = env.RSVP_DEADLINE ?? '2028-04-15';
+  return now.toISOString().slice(0, 10) > deadline;
+}

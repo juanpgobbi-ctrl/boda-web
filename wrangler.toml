@@ -1,0 +1,14 @@
+# Cloudflare Pages project. Secrets (SESSION_SECRET, CODE_PEPPER, IP_SALT, TURNSTILE_SECRET,
+# GIFT_HOLDER, GIFT_IBAN, GIFT_BIC, EVENT_DETAILS) are set with `npx wrangler pages secret put NAME`
+# and for local dev in .dev.vars (git-ignored). Never put them in this file.
+name = "boda-web"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./dist"
+
+[vars]
+RSVP_DEADLINE = "2028-04-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boda-rsvp"
+database_id = "00000000-0000-0000-0000-000000000000" # TODO: id from `wrangler d1 create boda-rsvp --jurisdiction eu`

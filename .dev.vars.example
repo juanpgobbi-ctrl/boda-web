@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development. Generate random values with:
+#   node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+SESSION_SECRET=
+CODE_PEPPER=
+IP_SALT=
+# Cloudflare's always-pass test secret for Turnstile:
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+GIFT_HOLDER=Test Holder
+GIFT_IBAN=DE00 0000 0000 0000 0000 00
