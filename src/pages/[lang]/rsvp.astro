@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { dict, langPaths, type Locale } from '../../i18n';
-import { WEDDING } from '../../data/wedding';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
@@ -16,7 +15,7 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
     <p>{t.rsvp.intro}</p>
   </header>
 
-  <div class="wrap" id="rsvp" data-lang={lang} data-strings={JSON.stringify(strings)} data-deadline={WEDDING.rsvpDeadline}>
+  <div class="wrap" id="rsvp" data-lang={lang} data-strings={JSON.stringify(strings)}>
     <form class="ticket" id="code-form" novalidate>
       <div class="stub">
         <span class="stub-label">{t.rsvp.ticket}</span>
@@ -36,7 +35,23 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
     <form id="reply-form" class="reply" hidden novalidate>
       <h2 id="hello"></h2>
       <p id="invited" class="muted"></p>
+      <p id="phase-note" class="phase-note" role="status" hidden></p>
       <div id="people"></div>
+
+      <fieldset id="partner" class="extra" hidden>
+        <legend>{t.rsvp.partnerTitle}</legend>
+        <div class="choice">
+          <label class="check"><input type="radio" name="partnerChoice" value="alone" /> {t.rsvp.alone}</label>
+          <label class="check"><input type="radio" name="partnerChoice" value="with" /> {t.rsvp.withPartner}</label>
+        </div>
+        <div id="partner-person"></div>
+      </fieldset>
+
+      <fieldset id="children" class="extra" hidden>
+        <legend>{t.rsvp.childrenTitle}</legend>
+        <div id="children-list"></div>
+        <p><button class="btn" type="button" id="add-child">+ {t.rsvp.addChild}</button></p>
+      </fieldset>
 
       <fieldset>
         <legend>{t.rsvp.trip}</legend>
@@ -62,7 +77,7 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
         <button class="btn btn--primary" type="submit">{t.rsvp.save}</button>
         <button class="btn" type="button" id="sign-out">{t.rsvp.signOut}</button>
       </p>
-      <p class="muted">{t.rsvp.deadline} <span class="tnum">{WEDDING.rsvpDeadline.split('-').reverse().join('.')}</span></p>
+      <p id="deadlines" class="muted tnum"></p>
     </form>
   </div>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>
@@ -106,6 +121,11 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
   #rsvp .attend .check { align-items: center; min-height: 44px; }
   #rsvp .attend .check input { margin-top: 0; }
   #rsvp select { font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: #fff; border: 1.5px solid #8a8f99; border-radius: var(--radius); padding: var(--s-3); width: 100%; }
-  #rsvp #people { display: grid; gap: var(--s-5); }
+  #rsvp #people, #rsvp #children-list, #rsvp #partner-person { display: grid; gap: var(--s-5); }
+  #rsvp .choice { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
+  #rsvp .person { border-top: 1px solid var(--line); }
+  #rsvp .extra .person { padding-left: var(--s-4); border-left: 3px solid var(--surface); }
+  #rsvp .remove { justify-self: start; min-height: 40px; font-size: var(--step-0); }
+  #rsvp .phase-note { background: var(--surface); border-left: 3px solid var(--accent); padding: var(--s-4); font-weight: 600; }
   #rsvp #people legend { font-size: var(--step-3); }
 </style>

@@ -1,4 +1,5 @@
 import { readCookie, verifySession } from './session';
+import { phaseFor, type Phase } from './validate';
 
 export interface Env {
   DB: D1Database;
@@ -6,7 +7,8 @@ export interface Env {
   CODE_PEPPER: string;      // wrangler secret
   IP_SALT: string;          // wrangler secret
   TURNSTILE_SECRET: string; // wrangler secret
-  RSVP_DEADLINE?: string;   // "2028-04-15"
+  RSVP_DEADLINE?: string;   // "2028-04-15": coming yes/no, menus, +1, children
+  EXTRAS_DEADLINE?: string; // "2028-05-25": welcome, lunch, shuttle, travel dates
   GIFT_HOLDER?: string;     // gated gift details, set as secrets
   GIFT_IBAN?: string;
   GIFT_BIC?: string;
@@ -44,7 +46,16 @@ export async function currentHousehold(request: Request, env: Env): Promise<numb
   return verifySession(readCookie(request), env.SESSION_SECRET);
 }
 
-export function isClosed(env: Env, now = new Date()): boolean {
-  const deadline = env.RSVP_DEADLINE ?? '2028-04-15';
-  return now.toISOString().slice(0, 10) > deadline;
+export const DEFAULT_RSVP_DEADLINE = '2028-04-15';
+export const DEFAULT_EXTRAS_DEADLINE = '2028-05-25';
+
+export function deadlines(env: Env) {
+  return { rsvp: env.RSVP_DEADLINE ?? DEFAULT_RSVP_DEADLINE, extras: env.EXTRAS_DEADLINE ?? DEFAULT_EXTRAS_DEADLINE };
+}
+
+/** Deadlines count in Timișoara time (UTC+3 in spring), so a reply at 23:30 local still counts. */
+export function currentPhase(env: Env, now = new Date()): Phase {
+  const local = new Date(now.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+  const d = deadlines(env);
+  return phaseFor(local, d.rsvp, d.extras);
 }

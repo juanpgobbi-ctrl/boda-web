@@ -1,3 +1,3 @@
-name,lang,side,group,max_adults,max_children,welcome,wedding,lunch,people
-Test Family,es,J,AR,2,1,1,1,1,Ana Test;Pablo Test;child:Mia Test
-Test Friend,de,A,DE,2,0,0,1,1,Lena Test;+1
+name,lang,side,group,plus_one,children,welcome,wedding,lunch,people
+Test Family,es,J,AR,0,1,1,1,1,Ana Test;Pablo Test
+Test Friend,de,A,DE,1,0,0,1,1,Lena Test

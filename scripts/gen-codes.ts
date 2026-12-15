@@ -1,6 +1,7 @@
 // Usage: node scripts/gen-codes.ts data/private/guests.csv
-// Input CSV (header required): name,lang,side,group,max_adults,max_children,welcome,wedding,lunch,people
-//   people: names separated by ";"  — "+1" for an unnamed plus-one, "child:Ana" for a child.
+// Input CSV (header required): name,lang,side,group,plus_one,children,welcome,wedding,lunch,people
+//   plus_one / children: 1 if the guest may add a partner / any number of children themselves.
+//   people: the invited names separated by ";" — "child:Ana" for a child we already know about.
 // Output (git-ignored): data/private/import.sql  and  data/private/codes.csv (for printing the invitations).
 // The pepper must be the same value as the CODE_PEPPER secret: pass it as env var CODE_PEPPER.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -45,16 +46,15 @@ for (const r of rows) {
   const lang = ['en', 'es', 'ro', 'de'].includes(get('lang')) ? get('lang') : 'en';
   const side = ['J', 'A', 'both'].includes(get('side')) ? get('side') : null;
   out.push(
-    `INSERT INTO households (code_hash, name, lang, side, grp, max_adults, max_children, inv_welcome, inv_wedding, inv_lunch) VALUES (` +
+    `INSERT INTO households (code_hash, name, lang, side, grp, plus_one_allowed, children_allowed, inv_welcome, inv_wedding, inv_lunch) VALUES (` +
       [sql(await hashCode(code, pepper)), sql(get('name')), sql(lang), sql(side), sql(get('group') || null),
-       Number(get('max_adults') || 2), Number(get('max_children') || 0),
+       flag(get('plus_one')), flag(get('children')),
        flag(get('welcome') || '1'), flag(get('wedding') || '1'), flag(get('lunch') || '1')].join(', ') + ');',
   );
   for (const p of get('people').split(';').map((s) => s.trim()).filter(Boolean)) {
-    const plusOne = p === '+1';
     const child = p.startsWith('child:');
-    const name = plusOne ? null : child ? p.slice(6).trim() : p;
-    out.push(`INSERT INTO people (household_id, name, is_child, is_plus_one) VALUES (last_insert_rowid_household(), ${sql(name)}, ${child ? 1 : 0}, ${plusOne ? 1 : 0});`);
+    const name = child ? p.slice(6).trim() : p;
+    out.push(`INSERT INTO people (household_id, name, is_child) VALUES (last_insert_rowid_household(), ${sql(name)}, ${child ? 1 : 0});`);
   }
   codes.push([`"${get('name').replace(/"/g, '""')}"`, formatCode(code), `/${lang}/rsvp/?c=${code}`].join(','));
 }

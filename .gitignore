@@ -11,3 +11,4 @@ data/private/
 *codes*.csv
 *guests*.csv
 .env
+_registro/capturas/

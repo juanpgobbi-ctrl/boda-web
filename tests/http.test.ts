@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isClosed, readJson, sameOrigin, type Env } from '../functions/_lib/http';
+import { currentPhase, readJson, sameOrigin, type Env } from '../functions/_lib/http';
 import { pickLocale } from '../functions/index';
 
 describe('sameOrigin', () => {
@@ -21,11 +21,13 @@ describe('readJson', () => {
   });
 });
 
-describe('isClosed', () => {
-  const env = { RSVP_DEADLINE: '2028-04-15' } as Env;
-  it('is open on the deadline day and closed after', () => {
-    expect(isClosed(env, new Date('2028-04-15T22:00:00Z'))).toBe(false);
-    expect(isClosed(env, new Date('2028-04-16T00:00:01Z'))).toBe(true);
+describe('currentPhase', () => {
+  const env = { RSVP_DEADLINE: '2028-04-15', EXTRAS_DEADLINE: '2028-05-25' } as Env;
+  it('uses Timișoara time for the deadlines', () => {
+    expect(currentPhase(env, new Date('2028-04-15T20:59:00Z'))).toBe('open');   // 23:59 local
+    expect(currentPhase(env, new Date('2028-04-15T21:01:00Z'))).toBe('extras'); // 00:01 local
+    expect(currentPhase(env, new Date('2028-05-25T20:00:00Z'))).toBe('extras');
+    expect(currentPhase(env, new Date('2028-05-25T21:30:00Z'))).toBe('closed');
   });
 });
 

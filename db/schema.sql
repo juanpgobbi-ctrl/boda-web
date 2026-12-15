@@ -9,8 +9,8 @@ CREATE TABLE IF NOT EXISTS households (
   lang          TEXT    NOT NULL DEFAULT 'en' CHECK (lang IN ('en','es','ro','de')),
   side          TEXT    CHECK (side IN ('J','A','both')),
   grp           TEXT,                             -- AR / DE / RO / other
-  max_adults    INTEGER NOT NULL DEFAULT 2,
-  max_children  INTEGER NOT NULL DEFAULT 0,
+  plus_one_allowed INTEGER NOT NULL DEFAULT 0,      -- guest may add one partner
+  children_allowed INTEGER NOT NULL DEFAULT 0,      -- guest may add any number of children
   inv_welcome   INTEGER NOT NULL DEFAULT 1,
   inv_wedding   INTEGER NOT NULL DEFAULT 1,
   inv_lunch     INTEGER NOT NULL DEFAULT 1,
@@ -21,9 +21,11 @@ CREATE TABLE IF NOT EXISTS households (
 CREATE TABLE IF NOT EXISTS people (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   household_id  INTEGER NOT NULL REFERENCES households(id) ON DELETE CASCADE,
-  name          TEXT,                             -- NULL for an unnamed plus-one
+  name          TEXT,
   is_child      INTEGER NOT NULL DEFAULT 0,
+  age           INTEGER,                          -- children only
   is_plus_one   INTEGER NOT NULL DEFAULT 0,
+  added_by_guest INTEGER NOT NULL DEFAULT 0,        -- 1 = +1 or child the guest added; only these can be removed
   att_welcome   INTEGER,                          -- NULL = no answer, 0 = no, 1 = yes
   att_wedding   INTEGER,
   att_lunch     INTEGER,
