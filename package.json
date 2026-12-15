@@ -9,10 +9,10 @@
     "test": "vitest run",
     "cf:dev": "astro build && wrangler pages dev dist",
     "db:init": "wrangler d1 execute boda-rsvp --local --file=db/schema.sql",
-    "codes": "node scripts/gen-codes.mjs"
+    "codes": "node scripts/gen-codes.ts"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/gloock": "^5.3.1",
     "@fontsource/source-sans-3": "^5.3.2",
     "astro": "^5.18.2"
   },

@@ -1,0 +1,62 @@
+---
+// Departures board: the weekend as a station timetable, header in all four languages.
+import { dict, type Locale } from '../i18n';
+import { WEDDING } from '../data/wedding';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = dict(lang);
+const HEAD = ['Departures', 'Plecări', 'Salidas', 'Abfahrten'];
+---
+<section class="board" aria-labelledby="board-cap">
+  <div class="wrap">
+    <p class="board-head" aria-hidden="true">
+      {HEAD.map((h) => <span>{h}</span>)}
+    </p>
+    <table>
+      <caption id="board-cap">{t.board.caption}</caption>
+      <thead>
+        <tr><th scope="col">{t.board.day}</th><th scope="col">{t.board.time}</th><th scope="col">{t.board.event}</th><th scope="col">{t.board.place}</th></tr>
+      </thead>
+      <tbody>
+        {WEDDING.events.map((e) => (
+          <tr>
+            <td class="flap">{t.board[e.day]}</td>
+            <td class="flap tnum">{e.time ?? '--:--'}</td>
+            <th scope="row" class="ev">{t.board[e.key]}</th>
+            <td class="place">{e.area ? t.board[e.area] : t.board.tba}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="board-city"><span>{WEDDING.city}</span><span class="tnum">06 · 2028</span></p>
+  </div>
+</section>
+
+<style>
+  .board { background: var(--board-bg); color: var(--board-ink); padding-block: var(--s-7) var(--s-6); }
+  .board-head { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); font-size: var(--step-0); font-weight: 600; color: var(--board-dim); letter-spacing: 0.06em; margin-bottom: var(--s-5); }
+  .board-head span:first-child { color: #fff; }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; color: var(--board-dim); font-size: var(--step-0); padding-bottom: var(--s-3); }
+  thead th { text-align: left; font-size: var(--step-0); font-weight: 600; color: var(--board-dim); padding: 0 var(--s-3) var(--s-2) 0; border-bottom: 1px solid #2c3b55; }
+  tbody td, tbody th { padding: var(--s-4) var(--s-3) var(--s-4) 0; border-bottom: 1px solid #2c3b55; text-align: left; vertical-align: baseline; }
+  .flap { font-weight: 600; font-size: var(--step-2); letter-spacing: 0.04em; white-space: nowrap; }
+  .ev { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); color: #fff; }
+  .place { color: var(--board-dim); }
+  .board-city { display: flex; justify-content: space-between; margin-top: var(--s-5); color: var(--board-dim); font-weight: 600; letter-spacing: 0.06em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    tbody tr { animation: settle var(--dur-reveal) var(--ease-out) both; animation-delay: 150ms; }
+    tbody tr:nth-child(2) { animation-delay: 270ms; }
+    tbody tr:nth-child(3) { animation-delay: 390ms; }
+    @keyframes settle { from { opacity: 0; transform: translateY(-0.4em); } }
+  }
+  @media (max-width: 560px) {
+    thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: auto auto 1fr; gap: 0 var(--s-3); border-bottom: 1px solid #2c3b55; padding-block: var(--s-3); }
+    tbody td, tbody th { border: 0; padding: 0; }
+    .ev { grid-column: 1 / -1; order: 3; }
+    .place { grid-column: 1 / -1; order: 4; }
+  }
+</style>
