@@ -1,0 +1,200 @@
+---
+// Admin: guest list, personal links and codes, printable invitation cards.
+// Served only behind Cloudflare Access (functions/admin/_middleware.ts); all data comes from /api/admin.
+import '../../styles/global.css';
+import { LOCALES, dict } from '../../i18n';
+
+const card = Object.fromEntries(LOCALES.map((l) => {
+  const t = dict(l);
+  return [l, { ...t.card, city: t.home.city, date: t.home.date, ticket: t.rsvp.ticket }];
+}));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Guest list · Juan &amp; Andreea</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="admin" class="admin" data-card={JSON.stringify(card)}>
+      <header class="top">
+        <div>
+          <p class="eyebrow">Juan &amp; Andreea · admin</p>
+          <h1>Guest list</h1>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn--primary" type="button" id="new">+ New invitation</button>
+          <a class="btn" href="/api/admin/export" download>Download CSV</a>
+        </div>
+      </header>
+
+      <dl id="summary" class="summary"></dl>
+
+      <div class="tools">
+        <label class="search">Search <input id="search" type="search" autocomplete="off" /></label>
+        <p id="status" class="status" role="status"></p>
+      </div>
+
+      <table class="list">
+        <thead>
+          <tr><th scope="col">Invitation</th><th scope="col">Lang</th><th scope="col">Invited to</th><th scope="col">Reply</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>No invitations yet. Start with “New invitation”.</p>
+    </div>
+
+    <dialog id="editor" class="sheet" aria-labelledby="editor-title">
+      <form id="editor-form" method="dialog" novalidate>
+        <h2 id="editor-title">Invitation</h2>
+        <label>Name the guests see <input name="name" maxlength="120" required placeholder="Tío Carlos y Marta" /></label>
+        <div class="row3">
+          <label>First language
+            <select name="lang"><option value="es">Español</option><option value="en">English</option><option value="ro">Română</option><option value="de">Deutsch</option></select>
+          </label>
+          <label>Side
+            <select name="side"><option value="">—</option><option value="J">Juan</option><option value="A">Andreea</option><option value="both">Both</option></select>
+          </label>
+          <label>Group <input name="group" maxlength="40" placeholder="AR, DE, RO…" /></label>
+        </div>
+        <fieldset class="inline">
+          <legend>Invited to</legend>
+          <label class="check"><input type="checkbox" name="welcome" /> Friday welcome</label>
+          <label class="check"><input type="checkbox" name="wedding" /> Wedding</label>
+          <label class="check"><input type="checkbox" name="lunch" /> Sunday lunch</label>
+        </fieldset>
+        <fieldset>
+          <legend>People we invite</legend>
+          <div id="people-editor" class="people-editor"></div>
+          <p><button class="btn" type="button" id="add-person">+ Add person</button></p>
+          <label class="check"><input type="checkbox" name="plusOne" /> They may bring a partner (+1)</label>
+          <p class="muted small">Everyone can add their children themselves.</p>
+        </fieldset>
+        <label>Personal note
+          <textarea name="intro" rows="4" maxlength="800" placeholder="Shown when they open their link. Write it in their language."></textarea>
+        </label>
+        <label>Internal notes <textarea name="notes" rows="2" maxlength="1000" placeholder="Only for us."></textarea></label>
+
+        <section id="reply-view" class="reply-view" hidden>
+          <h3>Their reply</h3>
+          <div id="reply-body"></div>
+        </section>
+
+        <p id="editor-error" class="error" role="alert" hidden></p>
+        <div class="sheet-actions">
+          <button class="btn btn--primary" type="submit" value="save">Save</button>
+          <button class="btn" type="button" id="cancel">Cancel</button>
+          <span class="spacer"></span>
+          <button class="btn btn--quiet" type="button" id="new-link" hidden>New link and code</button>
+          <button class="btn btn--danger" type="button" id="delete" hidden>Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="card-dialog" class="sheet sheet--card" aria-label="Invitation card">
+      <div id="card-holder"></div>
+      <div class="sheet-actions no-print">
+        <button class="btn btn--primary" type="button" id="print">Print</button>
+        <button class="btn" type="button" id="copy-qr-link">Copy link with code</button>
+        <button class="btn" type="button" id="close-card">Close</button>
+      </div>
+    </dialog>
+
+    <script src="../../scripts/admin.ts"></script>
+  </body>
+</html>
+
+<style is:global>
+  .admin { max-width: 72rem; margin: 0 auto; padding: var(--s-7) var(--s-5) var(--s-9); }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-5); }
+  .eyebrow { font-weight: 600; color: var(--muted); }
+  .top h1 { font-size: var(--step-3); }
+  .top-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .summary { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin: var(--s-6) 0; padding: var(--s-4) var(--s-5); background: var(--board-bg); color: var(--board-dim); }
+  .summary div { display: grid; }
+  .summary dt { font-size: var(--step-0); font-weight: 600; }
+  .summary dd { margin: 0; font-family: var(--font-display); font-size: var(--step-2); color: var(--board-ink); font-variant-numeric: tabular-nums; }
+  .tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-4); }
+  .search { display: grid; gap: var(--s-1); font-weight: 600; }
+  .status { color: var(--ok); font-weight: 600; min-height: 1.5em; }
+  .admin input:not([type='checkbox']), .sheet input:not([type='checkbox']), .sheet select, .sheet textarea {
+    font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: var(--paper);
+    border: 1.5px solid var(--field-line); border-radius: var(--radius); padding: var(--s-2) var(--s-3); width: 100%; }
+  .list { width: 100%; border-collapse: collapse; }
+  .list th { text-align: left; font-size: var(--step-0); color: var(--muted); padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 2px solid var(--ink); }
+  .list td { padding: var(--s-4) var(--s-3) var(--s-4) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .list .who strong { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); display: block; }
+  .list .who span { color: var(--muted); }
+  .list .tag { font-weight: 600; letter-spacing: 0.05em; }
+  .list .replied { color: var(--ok); font-weight: 600; }
+  .list .pending { color: var(--muted); }
+  .list .acts { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: end; }
+  .list .acts .btn { min-height: 36px; padding: var(--s-1) var(--s-3); font-size: var(--step-0); }
+  .empty { padding: var(--s-7) 0; color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sheet { border: 0; padding: var(--s-6); width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); background: var(--bg); color: var(--ink); }
+  .sheet::backdrop { background: rgb(22 35 58 / 0.6); }
+  .sheet form { display: grid; gap: var(--s-4); }
+  .sheet h2 { font-size: var(--step-3); }
+  .sheet label { display: grid; gap: var(--s-1); font-weight: 600; }
+  .sheet fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: var(--s-4) 0 0; display: grid; gap: var(--s-3); }
+  .sheet fieldset.inline { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+  .sheet legend { font-weight: 600; padding-bottom: var(--s-2); }
+  .sheet .check { display: flex; gap: var(--s-2); align-items: center; font-weight: 400; }
+  .sheet .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-3); }
+  .people-editor { display: grid; gap: var(--s-2); }
+  .person-row { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s-3); align-items: center; }
+  .person-row .by-guest { color: var(--muted); font-size: var(--step-0); grid-column: 1 / -1; margin-top: calc(var(--s-1) * -1); }
+  .small { font-size: var(--step-0); }
+  .reply-view { background: var(--surface); padding: var(--s-4); display: grid; gap: var(--s-2); }
+  .reply-view h3 { font-family: var(--font-text); font-weight: 600; font-size: var(--step-1); }
+  .reply-view dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-4); margin: 0; }
+  .reply-view dt { color: var(--muted); }
+  .reply-view dd { margin: 0; }
+  .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+  .sheet-actions .spacer { flex: 1; }
+  .btn--quiet { border-color: var(--line); }
+  .btn--danger { border-color: var(--accent); color: var(--accent); }
+  .btn--danger:hover { background: var(--accent); color: var(--accent-ink); }
+  .error { color: var(--accent); font-weight: 600; }
+  @media (max-width: 720px) {
+    .row3 { grid-template-columns: 1fr; }
+    .list thead { display: none; }
+    .list tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--line); padding-block: var(--s-3); }
+    .list td { border: 0; padding: var(--s-1) 0; }
+    .list .acts { grid-column: 1 / -1; justify-content: start; }
+  }
+
+  /* Printed invitation card: A6 landscape, same ticket language as the site. */
+  .sheet--card { width: auto; max-width: calc(100vw - 2rem); }
+  .sheet--card .sheet-actions { margin-top: var(--s-5); }
+  .card { width: 148mm; height: 105mm; display: grid; grid-template-columns: 38mm 1fr; background: var(--bg); color: var(--ink); font-family: var(--font-text); box-shadow: 0 0 0 1px var(--line); }
+  .card-stub { background: var(--board-bg); color: var(--board-ink); padding: 7mm 5mm; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px dashed var(--bg); }
+  .card-stub .names { font-family: var(--font-display); font-size: 19pt; line-height: 1; color: var(--paper); }
+  .card-stub .names span { color: var(--board-ink); }
+  .card-stub .route { font-weight: 600; font-size: 7.5pt; letter-spacing: 0.08em; }
+  .card-stub .when { font-size: 8.5pt; color: var(--board-dim); font-weight: 600; }
+  .card-body { padding: 7mm 7mm 6mm; display: grid; grid-template-columns: 1fr 34mm; grid-template-rows: auto 1fr auto; gap: 3mm 6mm; }
+  .card-for { grid-column: 1 / -1; font-size: 8.5pt; color: var(--muted); font-weight: 600; }
+  .card-for strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 17pt; line-height: 1.05; color: var(--ink); margin-top: 1mm; }
+  .card-scan { font-size: 9pt; line-height: 1.35; align-self: start; }
+  .card-qr { color: var(--ink); width: 34mm; height: 34mm; grid-row: 2 / 4; grid-column: 2; align-self: end; }
+  .card-qr svg { width: 100%; height: 100%; display: block; }
+  .card-code { align-self: end; font-size: 8pt; color: var(--muted); font-weight: 600; }
+  .card-code b { display: block; font-size: 18pt; letter-spacing: 0.14em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .card-link { font-size: 7pt; color: var(--muted); word-break: break-all; margin-top: 1.5mm; font-weight: 400; }
+  @page { size: A6 landscape; margin: 0; }
+  @media print {
+    body > *:not(#card-dialog) { display: none !important; }
+    #card-dialog { position: static; padding: 0; margin: 0; max-height: none; max-width: none; background: none; }
+    #card-dialog::backdrop { display: none; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>

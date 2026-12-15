@@ -1,5 +1,6 @@
-// GET / → the guest's language from Accept-Language, English otherwise.
-const LOCALES = ['en', 'es', 'ro', 'de'] as const;
+// GET / → the language we chose for the guest (lang cookie from their link), else Accept-Language, else English.
+import { LOCALES, isLocale } from './_lib/http';
+import { readCookie } from './_lib/session';
 
 export function pickLocale(header: string | null): (typeof LOCALES)[number] {
   const ranked = (header ?? '')
@@ -19,9 +20,10 @@ export function pickLocale(header: string | null): (typeof LOCALES)[number] {
 
 export const onRequestGet: PagesFunction = async ({ request }) => {
   const url = new URL(request.url);
-  const lang = pickLocale(request.headers.get('Accept-Language'));
+  const chosen = readCookie(request, 'lang');
+  const lang = isLocale(chosen) ? chosen : pickLocale(request.headers.get('Accept-Language'));
   return new Response(null, {
     status: 302,
-    headers: { Location: `/${lang}/${url.search}`, Vary: 'Accept-Language', 'Cache-Control': 'private, no-store' },
+    headers: { Location: `/${lang}/${url.search}`, Vary: 'Accept-Language, Cookie', 'Cache-Control': 'private, no-store' },
   });
 };

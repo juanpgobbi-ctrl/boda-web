@@ -1,6 +1,6 @@
 // Server-side validation of an RSVP submission. Pure function: easy to test, no DB access.
 // Rules: people we invited are fixed; a guest can add one +1 (only if allowed) and any number of
-// children (only if allowed). Nobody else can be added. Two deadlines: after the first, only the
+// children. No other adults can be added. Two deadlines: after the first, only the
 // extras (Friday welcome, Sunday lunch, travel, shuttle) can still change.
 export type EventKey = 'welcome' | 'wedding' | 'lunch';
 export type Phase = 'open' | 'extras' | 'closed';
@@ -9,7 +9,7 @@ export const MAX_CHILDREN = 30; // "unlimited" in practice; only stops a scripte
 export const EXTRA_EVENTS: EventKey[] = ['welcome', 'lunch'];
 
 export interface HouseholdRow {
-  plus_one_allowed: number; children_allowed: number;
+  plus_one_allowed: number;
   inv_welcome: number; inv_wedding: number; inv_lunch: number;
 }
 export interface PersonRow { id: number; name: string | null; is_child: number; is_plus_one: number; added_by_guest: number }
@@ -61,7 +61,7 @@ function answer(p: Raw, events: EventKey[], isChild: boolean): Answer {
   return { attends, menu, diet: str(p.diet, 200) };
 }
 
-function readAdded(added: unknown[], events: EventKey[]): NewPerson[] | 'name' | 'age' {
+function readAdded(added: unknown[], events: EventKey[]): NewPerson[] | 'name' {
   const out: NewPerson[] = [];
   for (const item of added) {
     if (!item || typeof item !== 'object') return 'name';
@@ -69,9 +69,7 @@ function readAdded(added: unknown[], events: EventKey[]): NewPerson[] | 'name' |
     const kind = p.kind === 'plusOne' || p.kind === 'child' ? p.kind : null;
     const name = str(p.name, 80);
     if (!kind || !name) return 'name';
-    const age = kind === 'child' ? childAge(p.age) : null;
-    if (kind === 'child' && age === null) return 'age'; // a "child" must be 0–17: no adult slots via the children list
-    out.push({ kind, name, age, ...answer(p, events, kind === 'child') });
+    out.push({ kind, name, age: kind === 'child' ? childAge(p.age) : null, ...answer(p, events, kind === 'child') });
   }
   return out;
 }
@@ -114,7 +112,7 @@ export function validateReply(body: unknown, h: HouseholdRow, rows: PersonRow[],
   const plusOnes = guestRows.filter((r) => r.is_plus_one === 1).length + newPeople.filter((p) => p.kind === 'plusOne').length;
   const children = guestRows.filter((r) => r.is_child === 1).length + newPeople.filter((p) => p.kind === 'child').length;
   if (plusOnes > (h.plus_one_allowed === 1 ? 1 : 0)) return { ok: false, error: 'plusOne' };
-  if (children > (h.children_allowed === 1 ? MAX_CHILDREN : 0)) return { ok: false, error: 'children' };
+  if (children > MAX_CHILDREN) return { ok: false, error: 'children' };
 
   const arrival = date(reply.arrival);
   const departure = date(reply.departure);

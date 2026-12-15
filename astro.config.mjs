@@ -13,16 +13,16 @@ export default defineConfig({
   },
   build: { inlineStylesheets: 'never' },
   experimental: {
-    // CSP as a <meta> tag with hashes of every script/style Astro emits. Turnstile is the only third party.
+    // CSP as a <meta> tag with hashes of every script/style Astro emits. No third parties.
     csp: {
       directives: [
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
         "connect-src 'self'",
-        'frame-src https://challenges.cloudflare.com',
+        "frame-src 'none'",
       ],
-      scriptDirective: { resources: ["'self'", 'https://challenges.cloudflare.com'] },
+      scriptDirective: { resources: ["'self'"] },
     },
   },
 });

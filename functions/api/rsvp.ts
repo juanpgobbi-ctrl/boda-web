@@ -1,6 +1,10 @@
 // POST /api/rsvp → validates and stores the household's reply.
 // Open phase: everything. Extras phase: only welcome/lunch attendance and the travel details.
-import { currentHousehold, currentPhase, error, json, readJson, sameOrigin, type Env } from '../_lib/http';
+import { currentPhase, currentSession, error, json, readJson, sameOrigin, type Env } from '../_lib/http';
+import { checkCode } from '../_lib/link';
+import { normalizeCode } from '../_lib/code-format';
+import { ipHash, isLimited, recordFailure } from '../_lib/guard';
+import { sessionCookie, signSession } from '../_lib/session';
 import { validateReply, type HouseholdRow, type PersonRow, type Result } from '../_lib/validate';
 
 type Ok = Extract<Result, { ok: true }>;
@@ -25,15 +29,29 @@ function peopleStatements(db: D1Database, id: number, r: Ok): D1PreparedStatemen
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!sameOrigin(request)) return error('origin', 403);
-  const id = await currentHousehold(request, env);
-  if (!id) return error('auth', 401);
+  const session = await currentSession(request, env);
+  if (!session) return error('auth', 401);
+  const id = session.id;
   const phase = currentPhase(env);
   if (phase === 'closed') return error('closed', 403);
 
-  const body = await readJson<unknown>(request);
+  const body = await readJson<Record<string, unknown>>(request);
   if (!body) return error('invalid', 400);
 
-  const h = await env.DB.prepare('SELECT plus_one_allowed, children_allowed, inv_welcome, inv_wedding, inv_lunch FROM households WHERE id = ?').bind(id).first<HouseholdRow>();
+  // Saving needs the invitation code once (the QR link already carries it). Then the session remembers it.
+  let upgraded: string | null = null;
+  if (!session.canEdit) {
+    const ip = await ipHash(request, env);
+    if (await isLimited(env.DB, ip)) return error('limited', 429);
+    const code = normalizeCode(body.code);
+    if (!code || !(await checkCode(code, id, session.version, env.LINK_SECRET))) {
+      await recordFailure(env.DB, ip);
+      return error('code', 403);
+    }
+    upgraded = sessionCookie(await signSession(id, session.version, true, env.SESSION_SECRET));
+  }
+
+  const h = await env.DB.prepare('SELECT plus_one_allowed, inv_welcome, inv_wedding, inv_lunch FROM households WHERE id = ?').bind(id).first<HouseholdRow>();
   if (!h) return error('auth', 401);
   const rows = (await env.DB.prepare('SELECT id, name, is_child, is_plus_one, added_by_guest FROM people WHERE household_id = ?').bind(id).all<PersonRow>()).results;
 
@@ -57,5 +75,5 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (String(e).includes('UNIQUE')) return error('duplicate', 409);
     throw e;
   }
-  return json({ ok: true, phase });
+  return json({ ok: true, phase }, 200, upgraded ? { 'Set-Cookie': upgraded } : {});
 };

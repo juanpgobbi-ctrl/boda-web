@@ -1,4 +1,4 @@
-# Cloudflare Pages project. Secrets (SESSION_SECRET, CODE_PEPPER, IP_SALT, TURNSTILE_SECRET,
+# Cloudflare Pages project. Secrets (SESSION_SECRET, LINK_SECRET, IP_SALT, ACCESS_TEAM, ACCESS_AUD, ADMIN_EMAILS,
 # GIFT_HOLDER, GIFT_IBAN, GIFT_BIC, EVENT_DETAILS) are set with `npx wrangler pages secret put NAME`
 # and for local dev in .dev.vars (git-ignored). Never put them in this file.
 name = "boda-web"

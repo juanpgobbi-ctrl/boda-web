@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_CHILDREN, phaseFor, validateReply, type HouseholdRow, type PersonRow } from '../functions/_lib/validate';
 
-const h: HouseholdRow = { plus_one_allowed: 1, children_allowed: 1, inv_welcome: 1, inv_wedding: 1, inv_lunch: 0 };
-const noExtras: HouseholdRow = { ...h, plus_one_allowed: 0, children_allowed: 0 };
+const h: HouseholdRow = { plus_one_allowed: 1, inv_welcome: 1, inv_wedding: 1, inv_lunch: 0 };
+const noExtras: HouseholdRow = { ...h, plus_one_allowed: 0 };
 const rows: PersonRow[] = [
   { id: 1, name: 'Ana', is_child: 0, is_plus_one: 0, added_by_guest: 0 },
   { id: 2, name: 'Leo', is_child: 0, is_plus_one: 1, added_by_guest: 1 },
@@ -44,22 +44,19 @@ describe('+1 and children', () => {
     expect(swap.ok && swap.added[0].name).toBe('Max');
     expect(validateReply(body(second), noExtras, rows.slice(0, 1), 'open')).toEqual({ ok: false, error: 'plusOne' });
   });
-  it('adds any number of children where enabled, none elsewhere', () => {
+  it('lets every invitation add any number of children', () => {
     const many = Array.from({ length: 8 }, (_, i) => child(`Kid ${i}`));
     const r = validateReply(body({ added: many }), h, rows, 'open');
     expect(r.ok && r.added).toHaveLength(8);
-    expect(validateReply(body({ added: [child('Kid')] }), noExtras, rows.slice(0, 1), 'open')).toEqual({ ok: false, error: 'children' });
+    expect(validateReply(body({ added: [child('Kid')] }), noExtras, rows.slice(0, 1), 'open').ok).toBe(true);
     const flood = Array.from({ length: MAX_CHILDREN + 1 }, (_, i) => child(`Kid ${i}`));
     expect(validateReply(body({ added: flood }), h, rows.slice(0, 1), 'open')).toEqual({ ok: false, error: 'children' });
   });
-  it('needs a name, and a child age between 0 and 17 (no adults through the children list)', () => {
+  it('needs a name; the age is optional and kept only when 0–17', () => {
     expect(validateReply(body({ added: [{ kind: 'child', name: '  ', age: '3' }] }), h, rows, 'open')).toEqual({ ok: false, error: 'name' });
     expect(validateReply(body({ added: [{ kind: 'adult', name: 'X' }] }), h, rows, 'open')).toEqual({ ok: false, error: 'name' });
-    for (const age of ['40', '18', '', undefined, '2.5', '-1']) {
-      expect(validateReply(body({ added: [{ kind: 'child', name: 'Ty', age }] }), h, rows, 'open')).toEqual({ ok: false, error: 'age' });
-    }
-    const r = validateReply(body({ added: [{ kind: 'child', name: 'Ty', age: '0' }] }), h, rows, 'open');
-    expect(r.ok && r.added[0].age).toBe(0);
+    const r = validateReply(body({ added: [{ kind: 'child', name: 'Ty', age: '0' }, { kind: 'child', name: 'Bo' }, { kind: 'child', name: 'Al', age: '40' }] }), h, rows, 'open');
+    expect(r.ok && r.added.map((p) => p.age)).toEqual([0, null, null]);
   });
   it('lets a guest correct the name of someone they added', () => {
     const r = validateReply(body({ people: { 2: { name: 'Leon' } } }), h, rows, 'open');

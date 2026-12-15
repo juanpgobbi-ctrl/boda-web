@@ -5,8 +5,6 @@ import { dict, langPaths, type Locale } from '../../i18n';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
 const t = dict(lang);
-const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
-if (!turnstileKey) throw new Error('PUBLIC_TURNSTILE_SITE_KEY is not set (see README). Local dev uses .env with the test key.');
 const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.board.wedding, lunch: t.board.lunch } };
 ---
 <Base lang={lang} slug="rsvp" title={t.rsvp.title}>
@@ -16,24 +14,20 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
   </header>
 
   <div class="wrap" id="rsvp" data-lang={lang} data-strings={JSON.stringify(strings)}>
-    <form class="ticket" id="code-form" novalidate>
+    <div class="ticket" id="no-link">
       <div class="stub">
         <span class="stub-label">{t.rsvp.ticket}</span>
         <span class="stub-route">BER · EZE · OTP → TSR</span>
       </div>
       <div class="ticket-body">
-        <label for="code">{t.rsvp.codeLabel}</label>
-        <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false"
-               inputmode="text" maxlength="9" placeholder="K7M-Q4P" aria-describedby="code-hint code-error" required />
-        <p id="code-hint" class="muted hint">{t.rsvp.codeHint}</p>
-        <div class="cf-turnstile" data-sitekey={turnstileKey} data-size="flexible"></div>
-        <p id="code-error" class="error" role="alert" hidden></p>
-        <button class="btn btn--primary" type="submit">{t.rsvp.submitCode}</button>
+        <p id="bad-link" class="error" role="alert" hidden>{t.rsvp.badLink}</p>
+        <p>{t.rsvp.noLink}</p>
       </div>
-    </form>
+    </div>
 
     <form id="reply-form" class="reply" hidden novalidate>
       <h2 id="hello"></h2>
+      <p id="personal-intro" class="personal-intro" hidden></p>
       <p id="invited" class="muted"></p>
       <p id="phase-note" class="phase-note" role="status" hidden></p>
       <div id="people"></div>
@@ -71,6 +65,12 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
       </fieldset>
 
       <label class="check consent"><input type="checkbox" name="consent" required /> {t.rsvp.consent}</label>
+      <div id="code-box" class="code-box" hidden>
+        <label for="code">{t.rsvp.codeLabel}</label>
+        <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               maxlength="9" placeholder="K7M-Q4P" aria-describedby="code-hint" />
+        <p id="code-hint" class="muted hint">{t.rsvp.codeHint}</p>
+      </div>
       <p id="reply-error" class="error" role="alert" hidden></p>
       <p id="reply-ok" class="ok" role="status" hidden>{t.rsvp.saved}</p>
       <p class="actions">
@@ -80,7 +80,6 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
       <p id="deadlines" class="muted tnum"></p>
     </form>
   </div>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>
   <script src="../../scripts/rsvp.ts"></script>
 </Base>
 
@@ -128,4 +127,7 @@ const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.boar
   #rsvp .remove { justify-self: start; min-height: 40px; font-size: var(--step-0); }
   #rsvp .phase-note { background: var(--ink); color: var(--paper); padding: var(--s-4) var(--s-5); font-weight: 600; }
   #rsvp #people legend { font-size: var(--step-3); }
+  #rsvp .personal-intro { font-size: var(--step-1); white-space: pre-line; max-width: 60ch; }
+  #rsvp .code-box { display: grid; gap: var(--s-2); max-width: 22rem; background: var(--surface); padding: var(--s-4); }
+  #rsvp .ticket-body p { max-width: 46ch; }
 </style>

@@ -1,6 +1,6 @@
 // RSVP client. All guest data is rendered with textContent / DOM APIs (never innerHTML).
 // The server re-validates everything; this file only builds the form and collects it.
-import { normalizeCode } from '../../functions/_lib/codes';
+import { normalizeCode } from '../../functions/_lib/code-format';
 
 type EventKey = 'welcome' | 'wedding' | 'lunch';
 type Phase = 'open' | 'extras' | 'closed';
@@ -11,8 +11,8 @@ interface Person {
 interface Invitation {
   signedIn: boolean;
   household: {
-    name: string; events: EventKey[]; phase: Phase; deadlines: { rsvp: string; extras: string };
-    plusOneAllowed: boolean; childrenAllowed: boolean;
+    name: string; intro: string | null; events: EventKey[]; phase: Phase; deadlines: { rsvp: string; extras: string };
+    plusOneAllowed: boolean; canEdit: boolean;
   };
   people: Person[];
   reply: Record<string, string | boolean | null> | null;
@@ -32,10 +32,9 @@ if (root) init(root);
 function init(root: HTMLElement) {
   const s = JSON.parse(root.dataset.strings ?? '{}');
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const codeForm = $<HTMLFormElement>('code-form');
+  const noLink = $('no-link');
   const replyForm = $<HTMLFormElement>('reply-form');
   const codeInput = $<HTMLInputElement>('code');
-  const codeError = $('code-error');
   const show = (node: HTMLElement, msg: string) => { node.textContent = msg; node.hidden = false; };
 
   let events: EventKey[] = [];
@@ -43,29 +42,11 @@ function init(root: HTMLElement) {
   let newCount = 0;
   const removed = new Set<number>();
 
-  // ?c=CODE links: fill the code, then strip it from the address bar and history.
-  const fromUrl = new URLSearchParams(location.search).get('c');
-  if (fromUrl) {
-    codeInput.value = fromUrl;
+  // /i/… sends people with a broken or old link here with ?link=invalid.
+  if (new URLSearchParams(location.search).get('link') === 'invalid') {
+    $('bad-link').hidden = false;
     history.replaceState(null, '', location.pathname);
   }
-
-  codeForm.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    codeError.hidden = true;
-    const code = normalizeCode(codeInput.value);
-    if (!code) { codeInput.setAttribute('aria-invalid', 'true'); return show(codeError, s.errInvalid); }
-    const token = codeForm.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value ?? '';
-    const res = await post('/api/session', { code, turnstile: token });
-    if (res.status === 429) return show(codeError, s.errLimited);
-    if (!res.ok) {
-      codeInput.setAttribute('aria-invalid', 'true');
-      (window as unknown as { turnstile?: { reset(): void } }).turnstile?.reset();
-      return show(codeError, s.errInvalid);
-    }
-    codeInput.removeAttribute('aria-invalid');
-    await loadInvitation();
-  });
 
   $('sign-out').addEventListener('click', async () => {
     await post('/api/session/logout', {});
@@ -79,14 +60,27 @@ function init(root: HTMLElement) {
     err.hidden = true; ok.hidden = true;
     const submit = replyForm.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submit) submit.disabled = true; // no double submits
-    const res = await post('/api/rsvp', collect());
+    const payload: Record<string, unknown> = collect();
+    if (!$('code-box').hidden) {
+      const code = normalizeCode(codeInput.value);
+      if (!code) {
+        if (submit) submit.disabled = false;
+        codeInput.setAttribute('aria-invalid', 'true');
+        codeInput.focus();
+        return show(err, s.errCode);
+      }
+      payload.code = code;
+    }
+    const res = await post('/api/rsvp', payload);
     if (submit) submit.disabled = false;
-    if (res.ok) { show(ok, s.saved); return loadInvitation(); }
+    if (res.ok) { codeInput.removeAttribute('aria-invalid'); show(ok, s.saved); return loadInvitation(); }
     const body = await res.json().catch(() => ({}));
     const messages: Record<string, string> = {
-      plusOne: s.errPlusOne, children: s.errChildren, name: s.errName, age: s.errAge, dates: s.errDates,
+      plusOne: s.errPlusOne, name: s.errName, dates: s.errDates,
       duplicate: s.errDuplicate, consent: s.errConsent, locked: s.errLocked, closed: s.closed,
+      code: s.errCode, limited: s.errLimited,
     };
+    if (body.error === 'code') codeInput.setAttribute('aria-invalid', 'true');
     show(err, messages[body.error] ?? s.errNetwork);
   });
 
@@ -112,9 +106,9 @@ function init(root: HTMLElement) {
     const res = await fetch('/api/invitation', { credentials: 'same-origin' }).catch(() => null);
     if (!res?.ok) return;
     const inv = (await res.json()) as Invitation;
-    if (!inv.signedIn) return; // keep the code form
+    if (!inv.signedIn) return; // keep the 'open your personal link' notice
     render(inv);
-    codeForm.hidden = true;
+    noLink.hidden = true;
     replyForm.hidden = false;
   }
 
@@ -124,6 +118,9 @@ function init(root: HTMLElement) {
     phase = h.phase;
     removed.clear();
     $('hello').textContent = `${s.hello}, ${h.name}`;
+    $('personal-intro').textContent = h.intro ?? '';
+    $('personal-intro').hidden = !h.intro;
+    $('code-box').hidden = h.canEdit;
     $('invited').textContent = `${s.invitedTo}: ${h.events.map((e) => s.events[e]).join(' · ')}`;
 
     const invited = inv.people.filter((p) => !p.addedByGuest);
@@ -135,7 +132,7 @@ function init(root: HTMLElement) {
     $('partner-person').replaceChildren(...(partner ? [personFieldset(`p${partner.id}`, partner, 'plusOne')] : []));
     replyForm.querySelectorAll<HTMLInputElement>('[name="partnerChoice"]').forEach((r) => { r.checked = r.value === (partner ? 'with' : 'alone'); });
 
-    $('children').hidden = !h.childrenAllowed;
+    $('children').hidden = false;
     $('children-list').replaceChildren(...children.map((p) => personFieldset(`p${p.id}`, p, 'child')));
 
     if (inv.reply) fill(inv.reply);
@@ -172,7 +169,7 @@ function init(root: HTMLElement) {
       fs.append(labelled(name, kind === 'plusOne' ? s.partnerName : s.childName));
     }
     if (kind === 'child') {
-      const age = el('input', { name: `${key}.age`, type: 'number', min: '0', max: '17', step: '1', inputmode: 'numeric', required: '' }) as HTMLInputElement;
+      const age = el('input', { name: `${key}.age`, type: 'number', min: '0', max: '17', step: '1', inputmode: 'numeric' }) as HTMLInputElement;
       age.value = p.age === null ? '' : String(p.age);
       fs.append(labelled(age, s.childAge));
     }
@@ -223,7 +220,7 @@ function init(root: HTMLElement) {
     }
     const data = new FormData(replyForm);
     const reply: Record<string, string | boolean> = {};
-    for (const [k, v] of data.entries()) if (!k.includes('.') && k !== 'partnerChoice') reply[k] = String(v);
+    for (const [k, v] of data.entries()) if (!k.includes('.') && k !== 'partnerChoice' && k !== 'code') reply[k] = String(v);
     for (const box of ['needHelp', 'shuttle', 'consent']) reply[box] = data.has(box);
     return { people, added, removed: [...removed], reply };
   }

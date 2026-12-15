@@ -4,13 +4,13 @@
 
 CREATE TABLE IF NOT EXISTS households (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
-  code_hash     TEXT    NOT NULL UNIQUE,          -- SHA-256 of the normalised code; the code itself is never stored
   name          TEXT    NOT NULL,                 -- "Ana & Mihai", shown to the guest
-  lang          TEXT    NOT NULL DEFAULT 'en' CHECK (lang IN ('en','es','ro','de')),
+  lang          TEXT    NOT NULL DEFAULT 'en' CHECK (lang IN ('en','es','ro','de')),  -- first language they see
+  intro         TEXT,                             -- short personal note shown when they open their link
+  link_version  INTEGER NOT NULL DEFAULT 1,       -- +1 = new personal link; the old one stops working
   side          TEXT    CHECK (side IN ('J','A','both')),
   grp           TEXT,                             -- AR / DE / RO / other
   plus_one_allowed INTEGER NOT NULL DEFAULT 0,      -- guest may add one partner
-  children_allowed INTEGER NOT NULL DEFAULT 0,      -- guest may add any number of children
   inv_welcome   INTEGER NOT NULL DEFAULT 1,
   inv_wedding   INTEGER NOT NULL DEFAULT 1,
   inv_lunch     INTEGER NOT NULL DEFAULT 1,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS people (
   is_child      INTEGER NOT NULL DEFAULT 0,
   age           INTEGER,                          -- children only
   is_plus_one   INTEGER NOT NULL DEFAULT 0,
-  added_by_guest INTEGER NOT NULL DEFAULT 0,        -- 1 = +1 or child the guest added; only these can be removed
+  added_by_guest INTEGER NOT NULL DEFAULT 0,        -- 1 = +1 or child the guest added; the guest can only remove these
   att_welcome   INTEGER,                          -- NULL = no answer, 0 = no, 1 = yes
   att_wedding   INTEGER,
   att_lunch     INTEGER,
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS replies (
   changes       INTEGER NOT NULL DEFAULT 1
 );
 
--- Failed code attempts for rate limiting. Only a salted hash of the IP is stored.
+-- Failed link attempts for rate limiting. Only a salted hash of the IP is stored.
 CREATE TABLE IF NOT EXISTS attempts (
   ip_hash TEXT    NOT NULL,
   ts      INTEGER NOT NULL

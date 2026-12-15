@@ -1,5 +1,5 @@
 // GET /api/invitation → the signed-in household, its people, its saved reply and the current phase.
-import { currentHousehold, currentPhase, deadlines, json, type Env } from '../_lib/http';
+import { currentPhase, currentSession, deadlines, json, type Env } from '../_lib/http';
 import { invitedEvents, type HouseholdRow } from '../_lib/validate';
 
 interface PersonDb {
@@ -11,11 +11,12 @@ const bool = (v: number | null) => (v === null ? undefined : v === 1);
 const signedOut = () => json({ signedIn: false });
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
-  const id = await currentHousehold(request, env);
-  if (!id) return signedOut();
+  const session = await currentSession(request, env);
+  if (!session) return signedOut();
+  const id = session.id;
 
-  const h = await env.DB.prepare('SELECT name, plus_one_allowed, children_allowed, inv_welcome, inv_wedding, inv_lunch FROM households WHERE id = ?')
-    .bind(id).first<HouseholdRow & { name: string }>();
+  const h = await env.DB.prepare('SELECT name, intro, plus_one_allowed, inv_welcome, inv_wedding, inv_lunch FROM households WHERE id = ?')
+    .bind(id).first<HouseholdRow & { name: string; intro: string | null }>();
   if (!h) return signedOut();
 
   const people = await env.DB.prepare(
@@ -27,8 +28,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return json({
     signedIn: true,
     household: {
-      name: h.name, events: invitedEvents(h), phase: currentPhase(env), deadlines: deadlines(env),
-      plusOneAllowed: h.plus_one_allowed === 1, childrenAllowed: h.children_allowed === 1,
+      name: h.name, intro: h.intro, events: invitedEvents(h), phase: currentPhase(env), deadlines: deadlines(env),
+      plusOneAllowed: h.plus_one_allowed === 1, canEdit: session.canEdit,
     },
     people: people.results.map((p) => ({
       id: p.id, name: p.name, isChild: p.is_child === 1, age: p.age, isPlusOne: p.is_plus_one === 1, addedByGuest: p.added_by_guest === 1,

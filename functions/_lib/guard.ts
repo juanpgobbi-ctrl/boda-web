@@ -1,9 +1,13 @@
-// Brute-force protection for code entry: Turnstile + failed attempts per (salted, hashed) IP.
-import { sha256Hex } from './codes';
+// Brute-force protection for invitation links: failed attempts per (salted, hashed) IP.
 import type { Env } from './http';
 
 export const WINDOW_SEC = 15 * 60;
 export const MAX_FAILS = 8;
+
+export async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export function ipHash(request: Request, env: Env): Promise<string> {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
@@ -22,20 +26,4 @@ export async function recordFailure(db: D1Database, ip: string, now = Date.now()
     db.prepare('INSERT INTO attempts (ip_hash, ts) VALUES (?, ?)').bind(ip, ts),
     db.prepare('DELETE FROM attempts WHERE ts < ?').bind(ts - 86400),
   ]);
-}
-
-export async function verifyTurnstile(token: unknown, request: Request, env: Env): Promise<boolean> {
-  if (typeof token !== 'string' || !token || token.length > 2048) return false;
-  const form = new FormData();
-  form.append('secret', env.TURNSTILE_SECRET);
-  form.append('response', token);
-  const ip = request.headers.get('CF-Connecting-IP');
-  if (ip) form.append('remoteip', ip);
-  try {
-    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
-    const data = (await res.json()) as { success?: boolean };
-    return data.success === true;
-  } catch {
-    return false;
-  }
 }
