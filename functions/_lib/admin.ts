@@ -59,6 +59,13 @@ export function validateHousehold(body: unknown): AdminResult {
 }
 
 /** CSV cell: quoted, and never starting with a formula character (Excel/Sheets formula injection). */
+/** An invitation is for one person (who may bring a +1) or for a couple (each of them replies). Children come on top. */
+export function checkKind(invitedAdults: number, plusOne: boolean): string | null {
+  if (invitedAdults < 1 || invitedAdults > 2) return 'kind';
+  if (plusOne && invitedAdults !== 1) return 'plusOneCouple';
+  return null;
+}
+
 export function csvCell(v: unknown): string {
   let s = v == null ? '' : String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;

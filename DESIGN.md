@@ -64,6 +64,7 @@ ticket (centered card). Never two identical layouts in a row.
 - **Board**: dark full-bleed table; header row in 4 languages; rows = day · time · event · place.
 - **Ticket**: RSVP card with notched corners, perforation line, code input in large letter-spaced type.
 - **Stop list**: travel/explore destinations as a line with stations (dot + line), not cards.
+- **Invitation card** (provisional): A6 landscape image (1480×1050) drawn on canvas in `src/scripts/card-image.ts` — dark stub with names, route and date; guest name in Gloock; QR in ink; code large and letter-spaced; short link `/c/<CODE>`. Same image for preview, WhatsApp, download and print. Final design pending.
 
 ## Do / Don't
 Do: real content, `class="todo"` for unknowns, one ornament per page, reduced-motion variants.

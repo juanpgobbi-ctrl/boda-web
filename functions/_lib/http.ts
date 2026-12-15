@@ -6,6 +6,7 @@ export interface Env {
   SESSION_SECRET: string;   // wrangler secret, ≥ 32 chars
   LINK_SECRET: string;      // wrangler secret, ≥ 32 chars: signs the personal invitation links
   IP_SALT: string;          // wrangler secret
+  PUBLIC_ORIGIN?: string;   // "https://<domain>": printed links and QR codes always use it, wherever the admin is opened
   ACCESS_TEAM?: string;     // Cloudflare Access team name (<team>.cloudflareaccess.com) protecting /admin
   ACCESS_AUD?: string;      // Access application audience tag
   ADMIN_EMAILS?: string;    // comma-separated emails allowed in the admin area

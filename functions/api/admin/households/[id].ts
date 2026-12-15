@@ -1,7 +1,7 @@
 // PUT    /api/admin/households/:id → update an invitation and its people (people left out are removed).
 // DELETE /api/admin/households/:id → delete the invitation, its people and its reply.
 import { json, error, readJson, type Env } from '../../../_lib/http';
-import { validateHousehold } from '../../../_lib/admin';
+import { checkKind, validateHousehold } from '../../../_lib/admin';
 import { householdValues, insertPeople } from './_shared';
 
 const idOf = (v: unknown) => {
@@ -16,7 +16,11 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env, params })
   if (!result.ok) return error(result.error, 422);
   const h = result.value;
 
-  const existing = (await env.DB.prepare('SELECT id FROM people WHERE household_id = ?').bind(id).all<{ id: number }>()).results.map((r) => r.id);
+  const rows = (await env.DB.prepare('SELECT id, added_by_guest FROM people WHERE household_id = ?').bind(id).all<{ id: number; added_by_guest: number }>()).results;
+  const existing = rows.map((r) => r.id);
+  const byGuest = new Set(rows.filter((r) => r.added_by_guest === 1).map((r) => r.id));
+  const kind = checkKind(h.people.filter((p) => !p.isChild && !(p.id !== null && byGuest.has(p.id))).length, h.plusOne);
+  if (kind) return error(kind, 422);
   if (!(await env.DB.prepare('SELECT 1 FROM households WHERE id = ?').bind(id).first())) return error('notFound', 404);
   const kept = h.people.filter((p) => p.id !== null).map((p) => p.id as number);
   if (kept.some((pid) => !existing.includes(pid))) return error('people', 422); // ids from another invitation

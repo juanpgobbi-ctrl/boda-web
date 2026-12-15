@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csvCell, validateHousehold } from '../functions/_lib/admin';
+import { checkKind, csvCell, validateHousehold } from '../functions/_lib/admin';
 import { verifyAccessJwt, type Jwk } from '../functions/_lib/access';
 
 const base = { name: 'Tío Carlos y Marta', lang: 'es', events: { wedding: true }, people: [{ name: 'Carlos' }, { name: 'Marta' }] };
@@ -66,5 +66,18 @@ describe('Cloudflare Access JWT', () => {
     const [h, , s] = t.split('.');
     expect(await verifyAccessJwt(`${h}.${enc({ ...good, email: 'x@y.z' })}.${s}`, team, aud, allowed, keys, now)).toBeNull();
     expect(await verifyAccessJwt('garbage', team, aud, allowed, keys, now)).toBeNull();
+  });
+});
+
+describe('checkKind: one person (+1 allowed) or a couple', () => {
+  it('accepts one person with or without +1', () => {
+    expect(checkKind(1, false)).toBeNull();
+    expect(checkKind(1, true)).toBeNull();
+  });
+  it('accepts a couple without +1', () => expect(checkKind(2, false)).toBeNull());
+  it('refuses a +1 on a couple', () => expect(checkKind(2, true)).toBe('plusOneCouple'));
+  it('refuses no adult or more than two', () => {
+    expect(checkKind(0, false)).toBe('kind');
+    expect(checkKind(3, false)).toBe('kind');
   });
 });

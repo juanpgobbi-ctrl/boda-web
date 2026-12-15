@@ -12,7 +12,8 @@ Design: see `DESIGN.md` (the departures board).
   and their invitation. To **save** a reply they type the code once; the device then remembers it.
 - QR code: everything preloaded, nothing to type.
 - "New link and code" in the admin page invalidates the old link, code and every session opened with them.
-- People we invite are fixed. Guests can add one partner where we allow a +1, and any number of children.
+- Each invitation is for **one person** (may bring a +1 if we allow it) or **a couple** (each of them confirms on their
+  own). Guests add their children themselves, with name and age.
 
 ## What is public and what is not
 - Public static pages: home, weekend (without exact addresses), getting there, stay, explore, FAQ, privacy.
@@ -21,8 +22,11 @@ Design: see `DESIGN.md` (the departures board).
 - Guest data lives only in D1, never in the repository.
 
 ## Admin (`/admin/`)
-Create and edit invitations (name the guests see, first language, side, group, events, people, +1, personal
-note, internal notes), copy the link, open the printable A6 card with QR, read each reply, download a CSV.
+Create and edit invitations (name the guests see, first language, side, group, events, one person or a couple, +1,
+children we already know, personal note, internal notes). Saving a new invitation opens it ready to send: the link
+(code included), the code, and the card as an image (QR + code + short link `/c/<CODE>`) to share on WhatsApp,
+download or print. The list shows, per person, yes/no and menu; the header counts menus. CSV export.
+The card layout lives in `src/scripts/card-image.ts` (provisional design).
 Protected twice: Cloudflare Access in front of `/admin*` and `/api/admin*` (email one-time code), and every
 request checks the Access JWT (`ACCESS_TEAM`, `ACCESS_AUD`) and that the email is in `ADMIN_EMAILS`.
 
@@ -47,6 +51,7 @@ npm test
 3. Zero Trust → Access → add a self-hosted application for `<domain>/admin` and `<domain>/api/admin`, policy: the two
    of us by email. Note the team name and the application's AUD tag.
 4. `npx wrangler pages secret put` for SESSION_SECRET, LINK_SECRET, IP_SALT, ACCESS_TEAM, ACCESS_AUD, ADMIN_EMAILS,
-   GIFT_*, EVENT_DETAILS. Never set ADMIN_DEV in production. Do not change LINK_SECRET after the cards are printed.
+   GIFT_*, EVENT_DETAILS, and `PUBLIC_ORIGIN=https://<domain>`. Never set ADMIN_DEV in production.
+   **No card is sent before the domain is live and PUBLIC_ORIGIN is set; never change LINK_SECRET after sending them.**
 5. Connect the repo to Cloudflare Pages (build `npm run build`, output `dist`), add the custom domain.
 6. Set `site` in `astro.config.mjs` to the domain.

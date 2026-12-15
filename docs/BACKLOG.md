@@ -25,8 +25,10 @@ preloaded. Built: `/i/<token>`, derived code, view/edit session, admin page, pri
 - Optional later: email sign-in link (needs 4). Not needed.
 
 ## 3. Plus-one and children · ✅ built
-- People we invite are fixed. +1 only where we allow it. **Children: every invitation, unlimited**, age optional
-  (Juan, 15.12.2026: "son todos amigos").
+- Invitations are **individual** (may carry a +1) or **for a couple** (each confirms on their own) — Juan, 15.12.2026.
+- **Children: every invitation, unlimited**, guests add them by name, age optional (Juan, 15.12.2026: "son todos amigos").
+- Admin: saving an invitation produces link + code + card image (QR) to send by WhatsApp; the list shows yes/no and
+  menu per person. Card design still to be done (layout in `src/scripts/card-image.ts`).
 - We see every addition in the admin list (marked ✚).
 
 ## 4. Email to us on each reply + list of confirmed guests · 🟡
