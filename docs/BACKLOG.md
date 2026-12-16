@@ -63,6 +63,24 @@ preloaded. Built: `/i/<token>`, derived code, view/edit session, admin page, pri
 - Data to collect and verify before publishing: airport bus/taxi/ride apps in Timișoara, shuttle options
   from Belgrade and Budapest, train connections. Verified sources only.
 
+## 8. Getting around Timișoara and Romania, and money · 🟢 idea (16.12.2026)
+- **In Timișoara:** trams, buses and the Bega waterbus (STPT), how to pay (contactless card on board or
+  the app, if that is still how it works in 2028), taxis and ride apps (Bolt, Uber), bikes and scooters,
+  what is walkable from the old town. Venue and hotels → how to get there without a car.
+- **Romania basics:** trains (CFR Călători, slow but cheap; book on the CFR site or app), long-distance
+  buses, hiring a car (vignette "rovinietă" for national roads, driving style, winter tyres not an
+  issue in June), domestic flights from TSR. Short, practical, no tourist-office tone.
+- **Money:** Romania uses the leu (RON), not the euro. Cards work almost everywhere; carry a little cash
+  for markets and small places. Avoid exchange booths at the airport and "dynamic currency conversion"
+  at card terminals and ATMs (always pay in lei). Euronet ATMs charge high fees.
+- **Converter lei ↔ EUR ↔ USD ↔ ARS:** a small calculator with a live rate, never a fixed number
+  written in the text (the peso moves too fast; for ARS show which rate is used, e.g. official or
+  card/"tarjeta"). Source to decide: ECB reference rates (free, daily, EUR base, no ARS) plus another
+  source for ARS. Show the date of the rate.
+- Where: one page "Getting around & money" linked from travel, or a block inside the travel page.
+- Waiting on: checking each fact closer to 2028 (transport apps and fares change), choosing the rate
+  source for ARS.
+
 ## Also pending (from before)
 - Buy the domain (later, decided 15.12.2026). Candidates: juanandreea.com, andreeajuan.com.
 - Cloudflare account, D1 in the EU, Turnstile, go live (see README).

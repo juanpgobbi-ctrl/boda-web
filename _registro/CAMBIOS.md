@@ -1,5 +1,13 @@
 # Registro de cambios · boda-web
 
+## 2026-12-16 — Construir — Idea: moverse por Timișoara y Rumania, y moneda
+- Pedido: "sumar a las ideas, medios de transporte a usar en timisoara, basic informacion about rumania to get around, lei vs usd, vs euro, vs arg peso"
+- Antes: 1ac40f7 · Después: (este commit)
+- Archivos: docs/BACKLOG.md (nueva sección 8)
+- Por qué: dejar anotado el contenido y la regla de no fijar tipos de cambio en el texto (conversor con cotización del día).
+- Verificado: solo documentación.
+- Deshacer todo: `git revert --no-edit 1ac40f7..HEAD`
+
 ## 2026-12-15 23:40 — Construir — Planificador «antes o después de la boda» y Excel de invitados
 - Pedido: "la parte de que hacer y ver en los alrededores quiero que sea mas profunda… que se vaya abriendo segun opciones… al exportar la lista de invitados que sea en un excel, donde pueda ordenar asi veo cuantos vegetarianos, cuantos ninos"
 - Antes: 53ee872 · Después: (este commit) (commits: 37af0ea)
