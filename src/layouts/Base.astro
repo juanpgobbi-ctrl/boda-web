@@ -82,16 +82,18 @@ const site = Astro.site?.origin ?? '';
 <style>
   .skip { position: absolute; left: var(--s-4); top: -100px; background: var(--ink); color: var(--bg); padding: var(--s-2) var(--s-4); z-index: 10; }
   .skip:focus { top: var(--s-4); }
-  .site-head { background: var(--bg); position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--steel); }
-  .bar { display: flex; align-items: center; gap: var(--s-5); min-height: 76px; }
-  .mark { color:var(--blue); font-family: var(--font-display); font-size: 1.55rem; font-weight: 400; line-height: 1; text-decoration: none; white-space: nowrap; margin-right: auto; }
+  .site-head { background: var(--bg); position: sticky; top: 0; z-index: 5; }
+  .bar { display: flex; align-items: center; gap: var(--s-5); min-height: 80px; }
+  .mark { color:var(--blue); font-family: var(--font-poster); font-size: 1.55rem; font-weight: 400; line-height: 1; text-decoration: none; white-space: nowrap; margin-right: auto; }
   .mark span { color:var(--olive); margin:0 .2rem; font: 600 1.1rem var(--font-text); vertical-align: .14rem; }
   ul { list-style: none; margin: 0; padding: 0; }
-  .nav { display: flex; gap: var(--s-5); }
-  .nav a { text-decoration: none; font-size: 0.9375rem; white-space: nowrap; display: inline-block; padding-block: var(--s-3); }
+  .main-nav { margin-right:auto; }
+  .nav { display: flex; gap: clamp(.85rem,1.55vw,1.45rem); }
+  .nav a { text-decoration: none; font-size: .94rem; font-weight:600; color:var(--blue); white-space: nowrap; display: inline-block; padding-block: var(--s-3); }
+  .nav a:hover { text-decoration: underline; text-underline-offset:.35em; }
   .nav a[aria-current='page'], .menu a[aria-current='page'], .langs a[aria-current='true'] { text-decoration: underline solid var(--olive) 1.5px; text-underline-offset: 0.4em; }
-  .rsvp-link { border: 1px solid var(--blue); color: var(--blue); padding: 0 var(--s-4); min-height: 44px; display: inline-flex; align-items: center; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; }
-  .rsvp-link:hover, .rsvp-link[aria-current='page'] { background: var(--blue); color: var(--bg); }
+  .rsvp-link { background:var(--blue); color: var(--paper); padding: 0 1.25rem; min-height: 42px; display: inline-flex; align-items: center; font-size: .95rem; font-weight:600; border-radius:2rem; text-decoration: none; white-space: nowrap; }
+  .rsvp-link:hover, .rsvp-link[aria-current='page'] { background: var(--accent-hover); color: var(--paper); }
 
   .menu { display: none; }
   .menu summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.9375rem; text-decoration: underline 1px; text-underline-offset: 0.3em; }
@@ -99,8 +101,8 @@ const site = Astro.site?.origin ?? '';
   .menu nav { position: absolute; inset: 100% 0 auto; background: var(--bg); padding: .5rem var(--s-5) 1.5rem; max-height:calc(100dvh - 76px); overflow:auto; border-bottom: 1px solid var(--line); }
   .menu nav a { display: block; padding-block: var(--s-3); text-decoration: none; font: 400 var(--step-2) / 1.2 var(--font-text); color: var(--blue); border-bottom: 1px solid var(--line); }
 
-  .site-foot { padding-block: clamp(4rem,9vw,6.5rem) 2rem; }
-  .foot-in { padding-top:2.5rem; border-top:1px solid var(--line); max-width:60rem; display: grid; justify-items: center; text-align: center; gap: .75rem; }
+  .site-foot { padding-block: clamp(3rem,6vw,5rem) 2rem; }
+  .foot-in { padding-top:2rem; border-top:1px solid var(--line); max-width:46rem; display: grid; justify-items: center; text-align: center; gap: .5rem; }
   .foot-names { font-size: 2.5rem; }
   .foot-names i { font-style: normal; color: var(--olive); }
   .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s-5); }
@@ -115,16 +117,16 @@ const site = Astro.site?.origin ?? '';
   .small { font-size: 0.9375rem; }
   .small a { margin-left: var(--s-3); }
 
-  @media (max-width: 68rem) {
-    .bar { min-height:64px; gap:1.15rem; }
+  @media (max-width: 70rem) {
+    .bar { min-height:64px; gap:.7rem; }
     .rsvp-link { min-height:40px; }
-    .menu summary { min-width:44px; justify-content:center; }
+    .menu summary { min-width:44px; justify-content:center; color:var(--blue); font-weight:600; }
     .main-nav { display: none; }
     .menu { display: block; }
   }
-  @media(max-width: 27rem) {
+  @media(max-width: 29rem) {
     .bar { gap:.5rem; width:calc(100% - 1.5rem); }
-    .mark { font-size:1.25rem; }
+    .mark { font-size:1.15rem; }
     .rsvp-link { padding-inline:.65rem; }
     .language-bar a { width:2rem; }
     .language-bar { margin-inline:auto; }

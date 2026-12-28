@@ -1,6 +1,6 @@
 # Fotos de la web
 
-La portada utiliza `portada.png`, el anuncio vintage compartido por Juan el 28.12.2026. El componente CoverCollage separa la pareja del texto del anuncio y conserva el color de las caras. El marco ondulado azul acero va sobre el fondo hueso.
+La portada utiliza `portada.png`, el anuncio vintage compartido por Juan el 28.12.2026. El componente `CoverCollage` recorta la silueta de los dos chicos y conserva los colores originales de las caras y la ropa. Una única línea azul sigue el contorno sobre el fondo hueso. El título y los nombres se componen en la web. El archivo original se conserva intacto.
 
 Para sustituirla por una foto vertical 4:5 sin texto, quitar la opción `collage` al usar el componente Photo en la página de inicio y guardar la nueva foto con el nombre `portada` (jpg, png o webp). Mantener solo una imagen de portada activa.
 

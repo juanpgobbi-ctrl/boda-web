@@ -1,0 +1,40 @@
+---
+// Two small motifs printed in the same ink as the heading.
+interface Props { kind: 'vine' | 'toast' }
+const { kind } = Astro.props;
+const grapes = [
+  [42, 44, 11], [63, 41, 12], [84, 49, 11], [99, 64, 10],
+  [29, 61, 11], [51, 61, 12], [72, 60, 12], [85, 78, 11],
+  [38, 82, 12], [60, 81, 12], [22, 94, 10], [46, 103, 12],
+  [67, 99, 10], [29, 116, 10], [43, 123, 10], [27, 135, 9],
+];
+---
+{kind === 'vine' ? (
+  <svg class="vine" viewBox="0 0 124 148" aria-hidden="true" focusable="false">
+    <path d="M56 49C63 20 86 8 103 3L106 10C83 16 70 27 61 51Z" fill="currentColor" />
+    <path class="leaf" d="M68 29C58 12 41 6 13 14Q23 19 24 28L33 27 38 36Q52 39 68 29Z" />
+    <path d="M34 19Q51 22 65 30" stroke="var(--bg)" fill="none" stroke-width="1.7" />
+    <path d="M72 22C92 15 98 37 108 31S101 19 105 27Q112 39 121 23" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" />
+    <g stroke="var(--bg)" stroke-width="1.5" fill="currentColor">
+      {grapes.map(([cx, cy, r]) => <ellipse cx={cx} cy={cy} rx={r} ry={r + .7} />)}
+    </g>
+  </svg>
+) : (
+  <svg class="toast" viewBox="0 0 174 145" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <g transform="rotate(23 50 71)">
+      <path d="M17 33q35-2 65 0c-2 24-19 37-31 38S22 63 17 33Z M51 71q-1 20 1 50m-20 4q16-10 40-2c-4 5-33 6-40 2Z" />
+      <path d="M24 50q25 4 52-5c-1 12-15 24-26 24S30 63 24 50Z" fill="currentColor" stroke="none"/>
+      <path d="M32 54q5 9 12 10" stroke="var(--bg)" stroke-width="2" />
+    </g>
+    <g transform="rotate(-21 124 77)">
+      <path d="M94 41q27 2 61-1c-1 22-18 37-32 37S96 64 94 41Z M123 77q-1 27 0 51m-21 4c11-6 28-7 42 0-5 5-36 4-42 0Z" />
+      <path d="M99 52q24 7 51 3c-6 14-16 20-26 20-11 0-21-10-25-23Z" fill="currentColor" stroke="none"/>
+      <path d="M144 60q-6 9-12 10" stroke="var(--bg)" stroke-width="2" />
+    </g>
+    <path d="M88 22 86 9M76 25 68 15M99 26l8-10" />
+  </svg>
+)}
+<style>
+  svg { display: block; width: 100%; height: auto; color: var(--blue); }
+  .leaf { fill: var(--olive); }
+</style>

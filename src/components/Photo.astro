@@ -11,7 +11,7 @@ const { slot, ratio = '4x5', frame, seed = 1, eager = false, alt = 'Juan & Andre
 const src = photo(slot);
 const [w, h] = ratio === '1x1' ? [400, 400] : [400, 500];
 ---
-<div class:list={['photo', `r${ratio}`]}>
+<div class:list={['photo', !(src && collage) && `r${ratio}`]}>
   {src && collage ? (
     <CoverCollage src={src} alt={alt} />
   ) : (

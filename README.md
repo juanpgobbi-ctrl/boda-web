@@ -1,7 +1,7 @@
 # Juan & Andreea · wedding site
 
 Astro (static) + Cloudflare Pages Functions + D1 (EU) + Cloudflare Access for the admin. Four languages: en, es, ro, de.
-Design: see `DESIGN.md` (the departures board).
+See `DESIGN.md` for the wedding invitation layout, palette and typography.
 
 ## How guests get in
 The invitation card carries **two QR codes** and no codes to type:

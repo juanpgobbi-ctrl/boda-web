@@ -5,12 +5,25 @@
 @import '@fontsource/source-sans-3/latin-600.css';
 @import '@fontsource/source-sans-3/latin-ext-600.css';
 
+@font-face {
+  font-family: 'Chonburi';
+  font-display: swap;
+  src: url('../assets/fonts/chonburi-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: 'Chonburi';
+  font-display: swap;
+  src: url('../assets/fonts/chonburi-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+
 @font-face { font-family: 'Oooh Baby'; font-weight: 400; font-display: swap; src: url('../assets/fonts/oooh-baby-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Oooh Baby'; font-weight: 400; font-display: swap; src: url('../assets/fonts/oooh-baby-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
   /* The palette: three colours. Everything else is a darker or lighter step of them. */
-  --steel: #94a5b3;       /* Cool Steel: colour fields and photo frame. Never text on bone */
+  --steel: #94a5b3;       /* Cool Steel: programme strip and dividers. Never text on bone */
   --bg: #e2dcd0;          /* Bone: the page */
   --olive: #71713b;       /* Dusty Olive: small details only (underline, +, arrows, clip) */
 
@@ -31,6 +44,7 @@
   --line: #94a5b3;
   --board-line: #526579;
 
+  --font-poster: 'Chonburi', 'Gloock', Georgia, serif;
   --font-display: 'Gloock', Georgia, serif;
   --font-hand: 'Oooh Baby', 'Segoe Script', cursive;
   --font-text: 'Source Sans 3', system-ui, sans-serif;
@@ -77,6 +91,9 @@ legend { hyphens: manual; }
 h1 { font-size: var(--step-3); color: var(--blue); }
 h2, h3 { color: var(--blue); }
 h2 { font-size: var(--step-2); line-height: 1.15; }
+main h2 { font-family: var(--font-poster); line-height: 1.16; letter-spacing: -.035em; }
+main h3 { font-family: var(--font-text); font-weight: 600; line-height: 1.23; }
+main :is(h1,h2,h3) { overflow-wrap: anywhere; }
 p { margin: 0; text-wrap: pretty; }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
@@ -108,11 +125,15 @@ a:hover { color: var(--accent); }
 .btn--primary { background: var(--blue); border-color: var(--blue); color: var(--accent-ink); }
 .btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); }
 .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+main .btn { border-radius: 2em; font-weight: 600; letter-spacing: .015em; }
 
-/* Page header used by inner pages: centred title with a hand-drawn underline (see PageHead.astro) */
-.page-head { padding-block:clamp(2.5rem,6vw,4.5rem) clamp(2rem,4vw,3rem); display:grid; justify-items: center; text-align: center; }
-.page-head h1 { font-size: var(--step-4); max-width: 16ch; }
-.page-head p { margin-top: var(--s-5); font-size: 1.1875rem; line-height: 1.5; color: var(--ink); max-width: 42ch; hyphens: manual; }
+/* The inner pages use the same print headline as the invitation. */
+.page-head { padding-block:clamp(2.3rem,5vw,4.2rem) clamp(2rem,4vw,3.25rem); display:grid; justify-items: center; text-align: center; }
+.page-head h1 {
+  font: 400 clamp(1.4rem, 7.4vw, 3.65rem)/1.1 var(--font-poster);
+  text-transform: uppercase; letter-spacing: -.035em; max-width: min(100%, 20ch);
+}
+.page-head p { margin-top: var(--s-4); font-size: 1.125rem; line-height: 1.45; color: var(--ink); max-width: 48ch; hyphens: manual; text-wrap: balance; }
 
 .hand { font-family: var(--font-hand); line-height: 1; }
 

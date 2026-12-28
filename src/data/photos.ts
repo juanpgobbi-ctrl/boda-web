@@ -1,5 +1,5 @@
 // Our photos. To add one, save it in src/assets/photos/ with the slot's name (e.g. portada.jpg) and rebuild.
-// They are shown in black and white by CSS, so colour originals are fine. Empty slots show a drawing.
+// The cover collage keeps its original colours. The album uses grayscale in CSS.
 import type { ImageMetadata } from 'astro';
 
 export type PhotoSlot = 'portada' | 'nombres' | 'regalos' | 'juntos' | 'viaje' | 'fiesta';

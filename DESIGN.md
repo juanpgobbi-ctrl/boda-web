@@ -1,7 +1,7 @@
 ---
 name: Juan & Andreea — Timișoara 2028
 colors:
-  steel: "#94A5B3"     # Cool Steel: colour fields, photo frame. Never text on bone (1.9:1)
+  steel: "#94A5B3"     # Cool Steel for the programme strip and dividers
   bg: "#E2DCD0"        # Bone: the page
   olive: "#71713B"     # Dusty Olive: small details only
   blue: "#465B6E"      # darker steel: titles, main button, links (5:1 on bone)
@@ -11,41 +11,36 @@ colors:
   muted: "#505A63"
   error: "#8A2F1B"     # form errors only
 typography:
-  display: "Gloock"        # titles and dates
+  poster: "Chonburi"       # headline, date and section titles
+  display: "Gloock"        # programme and secondary labels
   hand: "Oooh Baby"        # only Juan + Andreea, large
   text: "Source Sans 3"    # everything else
 ---
 
 # DESIGN.md
 
-Replaces the "departures board" design (last version: commit 9f6377e). Direction chosen by Juan on 25.12.2026
-from Pinterest references.
+## Invitation
 
-## Idea
-A retro wedding announcement: black-and-white photos, a wavy hand-drawn line that ignores the photo's edge,
-and one column of short facts. Blue leads; green appears only in small details. Few ornaments, moderate type sizes, a lot of space
-(Juan, 25.12.2026: less green, less flashy, more minimalist).
-
-## Where each thing comes from
-- **Palette**: Cool Steel, Dusty Olive, Bone.
-- **Style** (colour references): wavy frame, moderate retro serif title, handwritten names.
-- **Structure** (black-and-white references): title, single 4:5 photo, names overlapping its lower edge, date and place, one button.
-- **Air** (Juan, 25.12.2026, plus current guides on wedding sites and minimalism): one strong photo, one colour field,
-  one button per screen, plain lists instead of icon columns, no text that another page already says.
+The Lilac Manor reference chosen by Andreea on 28.12.2026 guides the layout.
+Set the headline in short, tightly stacked lines on the left. Balance it with
+a small bunch of grapes on the right. Place the couple in the centre and sign
+their names just below the shoes. Group the month, city and date note at the
+lower right, opposite the glasses. On phones this last row follows the names.
 
 ## Components
-- `Photo`: photo slot, turned black and white by CSS, optional wavy `frame`.
-- `Scene`: fallback while a slot is empty. `Doodle`: the short olive underline of page titles.
-- Reply parts (`rsvp.astro`): rows that open in place; form, review, read-only summary.
-- `PageHead`: title of inner pages.
-- Photos: `src/assets/photos/LEEME.md`. Wavy geometry: `src/lib/wavy.ts`.
+
+- `CoverCollage` keeps the original faces and clothes in colour. The SVG clips
+  the original print and draws one close blue outline around the couple.
+  Leave the rest of the cover unframed. See `src/assets/photos/LEEME.md`.
+- `PrintDetail` draws the grapes and glasses. `Sketch` illustrates the programme and envelope.
+- `Album` shows any additional photos in black and white.
+- `PageHead` pairs the interior heading with a short olive underline.
+- `Base` keeps the language links and RSVP visible above the content on every guest page.
 
 ## Rules
-- Olive never for titles, buttons or backgrounds: underline, `+`, arrows, clip. No colour photos. No `style=""` attributes (the CSP blocks them).
-- One wavy frame in the whole site: the cover photo. One steel field per page at most, straight edges.
-- On phones the menu is behind the word "Menu", but "Confirm" always stays visible. Handwriting only for Juan + Andreea, never for greetings or information.
-- Romanian ă â î ș ț must exist in any new font.
-- Copy: information, not advertising. Same facts in the four languages.
 
-## Pending
-The supplied vintage cover is used with a non-destructive CSS treatment; replace it with a clean image if needed. Final review of the card (`src/scripts/card-image.ts`).
+- Use olive only for small marks like the plus sign, leaf and underline.
+- Use one straight steel strip for the programme. Keep guide lists separated by thin rules.
+- Reserve handwriting for Juan + Andreea. Set paragraphs and navigation in Source Sans 3.
+- Check Romanian ă â î ș ț and their capitals. Keep facts consistent across the four languages.
+- Keep styles in stylesheets to respect the site's content security policy.

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Album from '../../components/Album.astro';
 import Photo from '../../components/Photo.astro';
-import City from '../../components/City.astro';
+import PrintDetail from '../../components/PrintDetail.astro';
 import Sketch from '../../components/Sketch.astro';
 import { dict, href, langPaths, type Locale } from '../../i18n';
 import { WEDDING } from '../../data/wedding';
@@ -13,22 +13,33 @@ const t = dict(lang);
 const links = ['travel', 'stay', 'explore', 'faq'] as const;
 ---
 <Base lang={lang}>
-  <section class="hero wrap">
-    <div class="portrait">
-      <Photo slot="portada" frame="steel" collage />
-      <p class="names hand">Juan <i>+</i> Andreea</p>
+  <section class="hero" aria-labelledby="announcement">
+    <div class="poster">
+      <header class="masthead">
+        <h1 id="announcement">
+          {t.home.kicker.split(' ').map((word, i) => <span>{i ? ' ' : ''}{word}</span>)}
+        </h1>
+        <div class="vine"><PrintDetail kind="vine" /></div>
+      </header>
+      <figure class="portrait">
+        <Photo slot="portada" collage />
+        <figcaption class="names hand">Juan <i>+</i> Andreea</figcaption>
+      </figure>
+      <div class="details">
+        <div class="toast"><PrintDetail kind="toast" /></div>
+        <div class="facts">
+          <p class="date">{t.home.date}</p>
+          <p class="city">{t.home.city}</p>
+          <p class="date-note">{t.home.dateNote}</p>
+        </div>
+      </div>
     </div>
     <div class="invitation">
-      <div class="sky"><City /></div>
-      <h1>{t.home.kicker}</h1>
       <aside id="welcome" data-hello={t.rsvp.hello} hidden>
         <p class="welcome-hello"></p>
         <p class="welcome-intro" hidden></p>
       </aside>
       <p class="line">{t.home.line}</p>
-      <p class="date">{t.home.date}</p>
-      <p class="city">{t.home.city}</p>
-      <p class="date-note">{t.home.dateNote}</p>
       <a class="btn btn--primary" id="hero-action" href={href(lang,'weekend')} data-reply={href(lang,'rsvp')} data-label={t.home.cta}>{t.home.program}</a>
     </div>
   </section>
@@ -51,7 +62,7 @@ const links = ['travel', 'stay', 'explore', 'faq'] as const;
     <ul>
       {links.map(slug => (
         <li><a href={href(lang, slug)}>
-          <span>{t.nav[slug]}<small>{t.home[slug]}</small></span><span class="arrow" aria-hidden="true">→</span>
+          <span>{t.nav[slug]}</span><small>{t.home[slug]}</small>
         </a></li>
       ))}
     </ul>
@@ -64,65 +75,96 @@ const links = ['travel', 'stay', 'explore', 'faq'] as const;
 </Base>
 <script src="../../scripts/welcome.ts"></script>
 <style>
-  .hero { display:grid; align-items:center; justify-items:center; text-align:center; gap:clamp(3rem,7vw,7.5rem); max-width:59rem; grid-template-columns: 1fr 1.1fr; padding-block:clamp(4rem,9vh,7rem) clamp(6.5rem,14vh,10rem); }
-  .portrait { position:relative; width:min(92%,24rem); container-type:inline-size; }
+  /* Size the invitation as one piece of stationery. On narrow screens the date
+     and glasses move below the photograph instead of shrinking beside it. */
+  .hero {
+    width:min(calc(100% - 3rem), 55rem, max(43rem, 107svh)); margin-inline:auto;
+    padding-block:clamp(1.4rem,3.8vh,3rem) clamp(3rem,6vw,5rem);
+    container-type:inline-size;
+  }
+  .poster { position:relative; }
+  .masthead { display:flex; align-items:flex-start; justify-content:space-between; }
+  h1 {
+    font:400 9.5cqw/.91 var(--font-poster); text-transform:uppercase;
+    letter-spacing:-.035em; color:var(--blue); overflow-wrap:normal;
+  }
+  h1 span { display:block; white-space:nowrap; }
+  :global(html[lang="en"]) h1 { font-size:7.3cqw; }
+  :global(html[lang="ro"]) h1 { font-size:8.55cqw; line-height:1.07; }
+  .vine { flex:none; width:13%; margin:0 3% 0 0; transform:rotate(7deg); }
+  .portrait { width:36%; margin:0 auto; display:grid; justify-items:center; grid-template-columns:minmax(0,1fr); }
+  .portrait > :global(.photo) { width:100%; }
   .names {
-    position:absolute; z-index:1; left:50%; bottom:-.62em;
-    font-size:16.5cqw; transform:translateX(-50%) rotate(-6deg); white-space:nowrap;
-    -webkit-text-stroke:.08em var(--bg); paint-order:stroke fill;
+    color:var(--ink); font-size:6.8cqw; letter-spacing:-.025em; white-space:nowrap;
+    transform:rotate(-6deg); margin-top:-.2cqw; text-align:center;
   }
   .names i { color:var(--olive); font-style:normal; }
-  .invitation { display:grid; justify-items:center; min-width:0; }
-  .sky { width:13rem; margin-bottom:var(--s-5); }
-  h1 { font-size:clamp(2.35rem,4.1vw,3.55rem); }
-  .line, #welcome { margin-top:1.2rem; max-width:34ch; text-wrap:balance; hyphens:manual; }
-  #welcome:has(.welcome-intro:not([hidden])) + .line { display:none; }
+  .details {
+    position:absolute; inset:auto 0 10.5cqw; display:flex; align-items:center;
+    justify-content:space-between; pointer-events:none;
+  }
+  .toast { width:17%; margin-left:5%; transform:rotate(-7deg); }
+  .facts { text-align:right; color:var(--blue); pointer-events:auto; }
+  .date { font:400 2.85cqw/1.1 var(--font-poster); letter-spacing:-.02em; text-transform:uppercase; }
+  .city { margin-top:.4em; font-weight:600; font-size:2.05cqw; line-height:1.15; letter-spacing:.06em; text-transform:uppercase; }
+  .date-note { font-size:clamp(.875rem,1.8cqw,1rem); line-height:1.3; color:var(--muted); margin-top:.35em; }
+  .invitation { display:grid; justify-items:center; text-align:center; gap:1.1rem; margin-top:clamp(1.85rem,4cqw,2.4rem); }
+  .line, #welcome { max-width:42ch; text-wrap:balance; hyphens:manual; line-height:1.45; }
+  #welcome:not([hidden]) + .line { display:none; }
   .welcome-hello { font-weight:600; }
   .welcome-intro { white-space:pre-line; overflow-wrap:anywhere; }
-  .date { font:400 var(--step-3)/1.2 var(--font-display); color:var(--blue); margin-top:1.6rem; }
-  .city { margin-top:.3rem; font-size:1.15rem; }
-  .date-note { color:var(--muted); font-size:.95rem; }
-  .btn { margin-top:1.5rem; }
-  h2 { font-size:var(--step-3); text-align:center; }
-  .weekend { text-align:center; background:var(--steel); padding-block:var(--s-7) var(--s-6); }
-  .weekend h2 { color:var(--ink); }
-  .weekend h2 a { text-decoration:none; }
+  .btn { padding-inline:1.75rem; }
+  h2 {
+    font-size:clamp(1.6rem,3.5vw,2.65rem); line-height:1.04; letter-spacing:-.04em;
+    text-transform:uppercase; text-align:center;
+  }
+  h2 a { text-decoration:none; }
+  h2 a:hover { text-decoration:underline 1px; }
+  .weekend { text-align:center; background:var(--steel); padding:clamp(3rem,6vw,5rem) 0; }
+  .weekend h2 { color:var(--ink); padding-inline:1.25rem; }
   ol,ul { padding:0; list-style:none; }
-  ol { max-width:60rem; display:grid; grid-template-columns:repeat(3,1fr); margin-block:2.1rem; }
-  li + li { border-left:1px solid #647889; }
+  ol { max-width:55rem; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:2.3rem 1.65rem; }
   li a { text-decoration:none; display:flex; align-items:center; }
-  ol a { flex-direction:column; padding:.25rem .75rem; gap:.3rem; color:var(--ink); }
-  .when { margin-top:.6rem; }
-  .what { font:400 var(--step-2)/1.25 var(--font-display); }
-  .weekend p { font-size:.9375rem; padding-inline:1.2rem; }
+  ol a { flex-direction:column; padding:.25rem .75rem; gap:.3rem; color:var(--ink); --sketch:5.25rem; }
+  .when { margin-top:.65rem; text-transform:uppercase; font-weight:600; font-size:.9rem; letter-spacing:.065em; }
+  .what { font:400 clamp(1.2rem,2vw,1.45rem)/1.2 var(--font-display); text-wrap:balance; }
+  .weekend p { font-size:.95rem; padding-inline:1.2rem; text-wrap:balance; }
   .weekend a:hover { color:var(--ink); }
-  .weekend a:hover .what, .weekend h2 a:hover { text-decoration:underline 1px; }
-  .more { max-width:43rem; margin-block:var(--s-8); }
-  ul { margin:var(--s-6) 0 0; border-top:1px solid var(--steel); }
-  ul li { border-left:none; border-bottom:1px solid var(--steel); }
-  ul a { justify-content:space-between; padding-block:1.1rem; font:400 var(--step-2)/1.3 var(--font-display); color:var(--blue); gap:1rem; }
-  small { display:block; font:400 1rem/1.35 var(--font-text); margin-top:.25rem; color:var(--muted); }
-  .arrow { transition:transform .2s ease-out; font:400 1.7rem var(--font-text); }
-  ul a:hover .arrow { transform:translateX(.25rem); }
-  .note { max-width:28rem; display:grid; justify-items:center; gap:.85rem; text-align:center; text-wrap:balance; }
+  .weekend a:hover .what { text-decoration:underline 1px; }
+  .more { max-width:42rem; margin-block:clamp(3.5rem,7vw,6rem); }
+  ul { margin:2rem 0 0; border-top:1px solid var(--steel); }
+  ul li { border-bottom:1px solid var(--steel); }
+  ul a { justify-content:space-between; padding-block:1.35rem; gap:1rem; color:var(--blue); line-height:1.25; }
+  ul a span { font:400 1.35rem/1.18 var(--font-poster); letter-spacing:-.035em; }
+  ul a:hover span { text-decoration:underline 1px; }
+  small { font-size:1rem; text-align:right; color:var(--muted); }
+  .note { max-width:28rem; display:grid; justify-items:center; gap:1rem; text-align:center; text-wrap:balance; --sketch:5rem; }
   .note :global(svg) { color:var(--blue); }
-  @media(max-width: 47rem) {
-    .hero { grid-template-columns:minmax(0,1fr); gap:0; padding-block:2rem 3.5rem; }
-    .invitation { display:contents; }
-    h1 { grid-row:1; font-size:clamp(2rem,8vw,2.4rem); margin-bottom:1.6rem; }
-    .portrait { width:min(70vw, max(13rem,35svh),19rem); margin-bottom:3.2rem; }
-    .sky { display:none; }
-    .date { margin-top:.4rem; }
-    .line, #welcome { grid-row:6; margin-top:.9rem; line-height:1.4; max-width:33ch; }
-    #welcome:not([hidden]) + .line { display:none; }
-    .btn { margin-top:1.25rem; }
-    .weekend { padding-block:2.2rem; }
-    ol { grid-template-columns:1fr; max-width:23rem; margin-block:1.1rem; }
-    ol li + li { border:0; border-top:1px solid #647889; }
-    ol a { display:grid; grid-template-columns:4rem 1fr; text-align:left; gap:.18rem 1rem; padding:1.2rem 0; --sketch:3.6rem; }
+  .note a { text-decoration:underline 1px; text-underline-offset:.18em; }
+  @container (max-width:40rem) {
+    h1 { font-size:13.6cqw; line-height:.94; }
+    :global(html[lang="en"]) h1 { font-size:11.2cqw; }
+    :global(html[lang="ro"]) h1 { font-size:11.6cqw; }
+    .vine { width:18%; margin-right:0; }
+    .portrait { width:64%; margin-top:3.2cqw; }
+    .names { font-size:12.4cqw; margin-top:-.35cqw; }
+    .details { position:static; margin-top:8.5cqw; }
+    .toast { width:25%; margin-left:2%; }
+    .date { font-size:5.55cqw; }
+    .city { font-size:clamp(.8rem,4.15cqw,1.25rem); }
+    .date-note { font-size:clamp(.8rem,3.8cqw,1rem); }
+    .invitation { margin-top:1.75rem; }
+  }
+  @media(max-width:43rem) {
+    .hero { width:min(calc(100% - 2.75rem),29rem); padding-top:1.65rem; }
+    .weekend { padding-block:2.65rem; }
+    ol { grid-template-columns:1fr; max-width:22rem; margin-block:1.1rem; }
+    ol li + li { border-top:1px solid #6f8394; }
+    ol a { display:grid; grid-template-columns:4.7rem 1fr; text-align:left; gap:.18rem 1rem; padding:1.15rem 0; --sketch:4.3rem; }
     ol :global(svg) { grid-row:span 2; }
-    .when { margin:0; font-size:1rem; }
-    .what { font-size:1.25rem; }
-    .more { margin-block:3.2rem; }
+    .when { margin:0; }
+    .what { font-size:1.2rem; }
+    ul a { flex-direction:column; align-items:flex-start; gap:.25rem; padding-block:1.05rem; }
+    small { text-align:left; }
   }
 </style>
