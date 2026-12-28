@@ -25,6 +25,11 @@ export function langPaths() {
 export const PAGES = ['', 'weekend', 'rsvp', 'travel', 'stay', 'gifts', 'explore', 'faq'] as const;
 export type PageSlug = (typeof PAGES)[number];
 
+/** Prefixes a root path with the site's base ('/' on Cloudflare, '/boda-web/' on the GitHub Pages preview). */
+export function withBase(path: string): string {
+  return import.meta.env.BASE_URL.replace(/\/$/, '') + path;
+}
+
 export function href(lang: Locale, slug: string = ''): string {
-  return slug ? `/${lang}/${slug}/` : `/${lang}/`;
+  return withBase(slug ? `/${lang}/${slug}/` : `/${lang}/`);
 }

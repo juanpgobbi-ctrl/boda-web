@@ -2,8 +2,10 @@
 import { defineConfig } from 'astro/config';
 
 // Static site on Cloudflare Pages. Dynamic parts (RSVP, gated content) live in /functions.
+// SITE_URL and SITE_BASE are set only for the private preview on GitHub Pages (see .github/workflows/pages.yml).
 export default defineConfig({
-  site: 'https://example.com', // TODO: replace with the purchased domain
+  site: process.env.SITE_URL ?? 'https://example.com', // TODO: replace with the purchased domain
+  base: process.env.SITE_BASE ?? '/',
   output: 'static',
   trailingSlash: 'always',
   i18n: {

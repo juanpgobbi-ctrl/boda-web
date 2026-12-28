@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { LOCALES, dict, href, type Locale } from '../i18n';
+import { LOCALES, dict, href, withBase, type Locale } from '../i18n';
 
 interface Props {
   lang: Locale;
@@ -26,7 +26,7 @@ const site = Astro.site?.origin ?? '';
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#e2dcd0" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={site + href(l, slug)} />)}
     <link rel="alternate" hreflang="x-default" href={site + href('en', slug)} />
   </head>
