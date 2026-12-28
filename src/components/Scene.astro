@@ -1,5 +1,5 @@
 ---
-// Black-and-white drawing shown while a photo slot is empty. Labelled with the file name it is waiting for.
+// Black-and-white drawing shown while a photo slot is empty.
 import type { PhotoSlot } from '../data/photos';
 interface Props { slot: PhotoSlot }
 const { slot } = Astro.props;
@@ -35,8 +35,6 @@ const waves = Array.from({ length: 13 }, (_, i) => {
   </g>}
   <rect width="400" height="500" filter={`url(#grain-${slot})`} />
 </svg>
-<span class="tag" aria-hidden="true">{slot}.jpg</span>
 <style>
   .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .tag { position: absolute; left: 50%; top: var(--s-6); transform: translateX(-50%); background: var(--paper); color: var(--ink); font: 600 0.75rem/1 var(--font-text); padding: 6px 8px; }
 </style>

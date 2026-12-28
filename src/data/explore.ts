@@ -110,7 +110,7 @@ export const PLACES: Place[] = [
     'La fortaleza donde el Sava se junta con el Danubio, barcos-bar en el río y una noche famosa.',
     'Cetatea unde Sava se întâlnește cu Dunărea, baruri pe barje și o viață de noapte celebră.',
     'Die Festung am Zusammenfluss von Save und Donau, Flussbars und ein berühmtes Nachtleben.'),
-  P('budapest', 'Budapest', 'HU', 'east', ['food', 'cities'], [2, 3], [['bus', '3–4 h'], ['car', '4 h']],
+  P('budapest', 'Budapest', 'HU', 'east', ['food', 'cities'], [2, 3], [['bus', '5 h 30 min'], ['car', '4 h']],
     'Thermal baths, the Parliament on the Danube and ruin bars. An easy airport for flights onward.',
     'Baños termales, el Parlamento sobre el Danubio y los ruin bars. Un aeropuerto cómodo para seguir viaje.',
     'Băi termale, Parlamentul pe Dunăre și ruin baruri. Un aeroport comod ca să zbori mai departe.',

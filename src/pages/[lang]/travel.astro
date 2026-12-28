@@ -9,10 +9,10 @@ const lang = Astro.params.lang as Locale;
 const t = dict(lang);
 const tr = t.travel;
 const buses = [
-  ['budapest', '2 h 55 min', 18.88],
-  ['budapest-airport', '4 h 20 min', 19.88],
+  ['budapest', '5 h 30 min', 18.88],
+  ['budapest-airport', '5 h', 19.88],
   ['belgrade', '3 h', 16.88],
-  ['bucharest', '8 h 30 min', 21.38],
+  ['bucharest', '9 h 30 min', 21.38],
 ] as const;
 const euro = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR' });
 const countries = new Intl.DisplayNames([lang], { type: 'region' });
@@ -27,27 +27,33 @@ const flights = [
 ---
 <Base lang={lang} slug="travel" title={tr.title}>
   <PageHead title={tr.title} intro={tr.intro} />
+  <nav class="wrap jumps" aria-label={tr.title}>
+    {[[tr.partyLabel,'venue'],[tr.busLabel,'bus'],[tr.airLabel,'flights'],[tr.info,'info']].map(([label,id]) => (
+      <a href={'#'+id}>{label}</a>
+    ))}
+  </nav>
   <div class="wrap guide">
-    <section>
+    <section id="venue">
       <h2>{tr.venue}</h2>
       <p>{tr.mini}</p>
       <Gated lang={lang} kind="wedding" note={tr.pending} cta={t.home.cta} />
     </section>
-    <section>
+    <section id="bus">
       <h2>{tr.city}</h2>
       <h3>{tr.road}</h3>
-      <p class="muted">{tr.busNote}</p>
       <ul>
         {buses.map(([slug, time, price], i) => (
           <li><a href={`https://global.flixbus.com/bus-routes/bus-${slug}-timisoara`}>{tr.cities[i]}</a>
-            <span class="tnum">{time}</span><strong class="tnum">{tr.from} {euro.format(price)}</strong></li>
+            <span class="tnum">≈ {time}</span><strong class="tnum">{tr.from} {euro.format(price)}</strong></li>
         ))}
       </ul>
-      <h3>{tr.bud}</h3>
-      <p>{tr.help}</p>
-      <a href={href(lang,'rsvp')}>{t.rsvp.message}</a>
+      <p class="muted small">{tr.busNote}</p>
+      <aside>
+        <h3>{tr.bud}</h3>
+        <p>{tr.help}</p>
+      </aside>
     </section>
-    <section>
+    <section id="flights">
       <h2>{tr.direct}</h2>
       <p>{tr.season} <strong>{tr.notice}</strong></p>
       <details>
@@ -61,12 +67,28 @@ const flights = [
       <p>{tr.budget}</p>
       <p class="small"><a href="https://www.skyscanner.es/vuelos/vuelos-de-aerolinea-a-aeropuerto/tsr/wizz-air-malta-w4/vuelos-baratos-con-wizz-air-malta-w4-vuelos-a-timisoara">Skyscanner</a> · <a href="https://www.momondo.es/vuelos/barcelona/timisoara">momondo</a> · <a href="https://www.wohin-und-wann.de/flights/rumanien/timi-oara/?city_from=m-nchen">Wohin und Wann</a></p>
     </section>
-    <section>
+    <section id="info">
+      <h2>{tr.info}</h2>
       {[[tr.carTitle,tr.car],[tr.entryTitle,tr.entry],[tr.moneyTitle,tr.money]].map(([h,p]) => <details><summary>{h}</summary><p>{p}</p></details>)}
     </section>
   </div>
+  <nav class="wrap next-links" aria-label={t.nav.menu}>
+    <a href={href(lang,'stay')}>{t.nav.stay}</a>
+    <a href={href(lang,'explore')}>{t.nav.explore}</a>
+  </nav>
 </Base>
 <style>
+  .jumps { display:flex; flex-wrap:wrap; justify-content:center; gap:0 1.25rem; margin-bottom:2.5rem; }
+  .jumps a { padding-block:.6rem; font-weight:600; color:var(--blue); }
+  aside { margin-top:.75rem; background:var(--surface); padding:1.35rem; border-left:3px solid var(--steel); }
+  aside h3 { margin:0 0 .75rem; }
+  h2 { font-size:var(--step-3); }
+  .small { font-size:.96rem; line-height:1.45; }
+  .guide a { color:var(--blue); }
+  .guide :global(.gated) { padding:0; border-top:0; justify-items:start; text-align:left; }
+  .guide :global(.gated-note) { font-size:1rem; }
+  .guide :global(.gated .btn) { border:0; padding:0; text-decoration:underline; }
+  .guide :global(.gated .btn:hover) { background:none; color:var(--ink); }
   .guide { max-width: 40rem; overflow-wrap: anywhere; }
   section { display: grid; gap: var(--s-4); padding-bottom: var(--s-6); }
   section + section { border-top: 1px solid var(--line); padding-top: var(--s-6); }
@@ -79,6 +101,7 @@ const flights = [
   dt { font-weight: 600; }
   dl { margin-bottom: var(--s-3); }
   @media(max-width: 32rem) {
+    .jumps { display:grid; grid-template-columns:auto auto; text-align:center; gap:.3rem 2rem; margin-bottom:1.8rem; }
     li { grid-template-columns: 1fr auto; gap: var(--s-1); }
     li a { grid-column: 1 / -1; }
   }

@@ -1,38 +1,62 @@
 ---
+import Phrases from '../../components/Phrases.astro';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Gated from '../../components/Gated.astro';
-import { dict, langPaths, type Locale } from '../../i18n';
+import Sketch from '../../components/Sketch.astro';
+import { dict, href, langPaths, type Locale } from '../../i18n';
 import { WEDDING } from '../../data/wedding';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
 const t = dict(lang);
-const text = { welcome: t.weekend.welcomeText, wedding: t.weekend.weddingText, lunch: t.weekend.lunchText };
-const dress = { welcome: t.weekend.dressWelcome, wedding: t.weekend.dressWedding, lunch: t.weekend.dressLunch };
+const w = t.weekend;
+const text = { welcome: w.welcomeText, wedding: w.weddingText, lunch: w.lunchText };
+const dress = { welcome: w.dressWelcome, wedding: w.dressWedding, lunch: w.dressLunch };
 ---
-<Base lang={lang} slug="weekend" title={t.weekend.title}>
-  <PageHead title={t.weekend.title} intro={t.weekend.intro} />
-  <ol class="stops wrap">
-    {WEDDING.events.map((e) => (
-      <li class="stop">
-        <div class="in">
-          <p class="muted tnum">{t.board[e.day]} {e.time ?? '--:--'}</p>
-          <h2>{t.board[e.key]}</h2>
-          <p>{text[e.key]}</p>
-          <p class="muted"><strong>{t.weekend.dress}:</strong> {dress[e.key]}</p>
-        </div>
-      </li>
-    ))}
-  </ol>
-  <div class="wrap gate">
-    <Gated lang={lang} kind="events" note={t.weekend.gatedNote} cta={t.weekend.unlock} />
+<Base lang={lang} slug="weekend" title={w.title}>
+  <PageHead title={w.title} intro={w.intro} />
+  <div class="wrap program">
+    <p class="muted note">{w.note}</p>
+    <ol>
+      {WEDDING.events.map(e => (
+        <li id={e.key}>
+          <div class="when">
+            <Sketch kind={e.key} />
+            <p>{w[e.day]}<br/><span class="tnum">{e.time ?? t.common.todo}</span></p>
+          </div>
+          <div class="in">
+            <h2>{t.board[e.key]}</h2>
+            <p>{text[e.key]}</p>
+            <p class="muted"><strong>{w.dress}:</strong> {dress[e.key]}</p>
+            {e.key === 'wedding' && <a href={href(lang, 'travel') + '#venue'}>{w.where}</a>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <Gated lang={lang} kind="events" note={w.gatedNote} cta={w.unlock} />
+    <Phrases lang={lang} />
+    <nav class="next-links" aria-label={t.nav.menu}>
+      <a href={href(lang,'stay')}>{t.nav.stay}</a>
+      <a href={href(lang,'faq')}>{t.nav.faq}</a>
+    </nav>
   </div>
 </Base>
 <style>
-  .stops { list-style: none; padding: 0; margin-block: 0; display: grid; max-width: 38rem; gap: var(--s-5); }
-  .in { display: grid; gap: var(--s-3); text-align: left; hyphens: manual; }
-  .stop { border-bottom: 1px solid var(--line); padding-bottom: var(--s-5); }
-  .stop h2 { color: var(--blue); font-size: var(--step-3); }
-  .gate { margin-top: var(--s-9); display: grid; justify-items: center; }
+  .program { max-width:43rem; }
+  .note { text-align:center; font-size:1rem; text-wrap:balance; margin-bottom:1.4rem; }
+  ol { list-style:none; margin:0; padding:0; }
+  li { border-top:1px solid var(--line); padding-block:2.1rem; display:grid; grid-template-columns:7rem 1fr; gap:2.2rem; }
+  .when { display:flex; flex-direction:column; gap:.65rem; align-items:center; text-align:center; font-weight:600; line-height:1.35; color:var(--blue); }
+  .tnum { font-weight:400; color:var(--ink); }
+  .in { display:grid; gap:.8rem; }
+  .in a { justify-self:start; font-weight:600; color:var(--blue); }
+  h2 { font-size:var(--step-3); }
+  .program :global(.gated) { max-width:100%; }
+  @media(max-width:35rem) {
+    li { grid-template-columns:1fr; gap:1rem; padding-block:1.5rem; }
+    .when { flex-direction:row; --sketch:3rem; }
+    br { display:none; }
+    .tnum::before { content:' · '; }
+  }
 </style>

@@ -1,5 +1,6 @@
 // Fills [data-gated] blocks for signed-in guests. Text only, no innerHTML.
 interface Private {
+  signedIn?: boolean;
   gift: { holder: string | null; iban: string; bic: string | null } | null;
   events: Record<string, { place?: string; address?: string; time?: string; map?: string; directions?: Record<string, string> }> | null;
 }
@@ -10,12 +11,19 @@ if (blocks.length) load();
 async function load() {
   const res = await fetch('/api/private', { credentials: 'same-origin' }).catch(() => null);
   if (!res?.ok) return;
-  const data = (await res.json()) as Private;
+  const data = await res.json().catch(() => null) as Private | null;
+  if (!data || data.signedIn === false) return;
   for (const block of blocks) {
     const body = block.querySelector<HTMLElement>('.gated-body');
     if (!body) continue;
     const rows = block.dataset.gated === 'gift' ? giftRows(data, block) : eventRows(data, block);
-    if (!rows.length) continue;
+    if (!rows.length) {
+      // Already in the invitation: avoid sending guests back to the same QR.
+      block.querySelector('a.btn')?.remove();
+      const note = block.querySelector<HTMLElement>('.gated-note');
+      if (note && block.dataset.gated !== 'wedding') note.textContent = block.dataset.pending!;
+      continue;
+    }
     const dl = document.createElement('dl');
     for (const [k, v] of rows) {
       const dt = document.createElement('dt'); dt.textContent = k;

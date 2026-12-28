@@ -1,0 +1,26 @@
+---
+import type { EventKey } from '../data/wedding';
+interface Props { kind: EventKey | 'letter' }
+const { kind } = Astro.props;
+---
+<svg viewBox="0 0 96 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {kind === 'welcome' && <g transform="rotate(-9 48 40)">
+    <path d="M22 22q25-2 53 0L49 48Z M49 48q-1 14 0 19m-14 3q14-5 28 0-13 3-28 0M30 30q14-1 36 .2M40 23a12 12 0 1 0-16 9m-4-16 6 3m3-10v9m7-5-4 5m29 9 14-17" />
+    <ellipse cx="57" cy="31" rx="5" ry="3" transform="rotate(-44 57 31)" fill="currentColor" />
+    <path d="m19 45 4 3m-9 4 6 1m53-12 5-4m-3 10 7-1" />
+  </g>}
+  {kind === 'wedding' && <g>
+    <path d="M10 62q35 3 76 0-2 6-37 6t-39-6ZM32 71q15-1 32 0m-44-9V44q0-5 28-5t28 5v18M20 44q27 4 56 0M31 39V24q0-4 17-4t17 4v15M31 24q16 4 34 0" />
+    <path d="M20 48q6 15 14 0 7 15 14 1 7 14 14-1 7 15 14 0M31 29q5 11 11 1 6 10 12 0 6 10 11-1M48 18C30 7 45 2 48 10c6-10 15 0 0 8Z" />
+    <path d="M13 18v12m-5-6h10m60-12v10m-4-5h8M23 9v5m-2-2h4m58 18v6m-3-3h6" />
+  </g>}
+  {kind === 'lunch' && <g transform="rotate(4 48 40)">
+    <path d="M16 33c3 38 47 39 52 0-2-6-50-6-52 0 0 7 48 7 52 0M23 36c8-4 31-4 38 0m5 4c18-12 19 9-5 11m6-15c23-14 24 18-10 19M23 45q3 8 10 11M25 57C0 59 3 68 42 69s53-8 20-12M21 66q15 9 43 2M42 25C31 15 49 14 40 4m11 20c-5-6 7-10 1-15M33 24q-4-4 0-10" />
+  </g>}
+  {kind === 'letter' && <g transform="rotate(-8 48 40)">
+    <path d="M13 30 47 6l36 24v39H13ZM13 30l29 21 6-4 6 4 29-21M13 69l29-18m41 18L54 51" />
+    <path fill="var(--bg)" d="M24 37V20h48v18L54 51l-6-4-6 4Z"/>
+    <path d="M48 41c-16-9-6-18 0-11 6-7 16 2 0 11Z" />
+  </g>}
+</svg>
+<style>svg { width:var(--sketch, 4.5rem); height:auto; display:block; flex:none; }</style>

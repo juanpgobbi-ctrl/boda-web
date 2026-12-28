@@ -1,0 +1,64 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { src: ImageMetadata; alt: string }
+const { src, alt } = Astro.props;
+const poster = await getImage({ src, width: 1024, format: 'webp', quality: 90 });
+
+// Coordinates follow the original 1024 × 1536 print. Keep the edges inside its
+// red pencil marks so neither the border nor the printed lettering can leak in.
+const couple = `
+  M 265 336 Q 309 291 341 270 L 373 243 Q 398 229 427 232
+  L 453 230 Q 474 232 487 246 L 512 251 535 267 540 283 549 289
+  L 556 311 587 332 594 355 604 374 614 425 630 488 635 502
+  L 642 500 649 492 666 509 679 502 Q 666 468 681 438 L 692 423
+  Q 699 367 720 354 Q 758 326 817 337 Q 853 344 875 384
+  Q 901 427 879 474 Q 863 512 805 538 L 800 546 808 563 810 579
+  Q 847 615 811 654 L 807 679 822 698 825 738 841 785
+  Q 845 804 817 823 L 822 860 819 890 Q 814 903 783 919
+  Q 773 923 758 915 L 767 882 759 876 Q 761 845 780 820
+  L 778 811 763 802 Q 757 762 739 700 Q 731 717 704 724
+  Q 690 745 658 744 Q 636 789 602 788 L 621 816 628 842
+  L 655 898 670 941 689 973 702 1009 722 1050 740 1109 765 1167
+  L 739 1201 743 1224 Q 733 1235 672 1232 L 674 1246 651 1248
+  L 654 1263 Q 608 1282 581 1271 L 592 1296
+  Q 632 1326 633 1345 Q 635 1364 574 1357 Q 555 1355 551 1334
+  L 525 1311 521 1277 Q 466 1298 395 1287 L 391 1323 374 1341
+  Q 367 1363 310 1357 Q 286 1353 326 1309 L 343 1279
+  Q 274 1289 192 1260 L 211 1199 175 1188 186 1158 216 1073
+  L 215 1050 238 991 264 939 280 888 285 870 268 866 226 852
+  Q 214 891 185 919 Q 160 915 127 873 Q 77 836 73 798
+  Q 69 767 118 781 Q 82 706 110 692 Q 135 677 158 719
+  L 183 731 193 716 219 698 238 672 230 659 252 627 233 603
+  L 208 594 213 566 211 533 207 514 216 497 219 474 256 410
+  L 243 397 272 352 Z`;
+
+const andreea = `
+  M 349 355 Q 347 290 393 276 Q 447 241 496 286
+  Q 524 313 522 348 Q 540 384 530 417 Q 547 454 524 483
+  L 528 507 511 523 487 503 464 519 436 518 402 505
+  Q 413 534 384 580 L 392 541 384 512 357 491
+  Q 335 466 346 432 Q 335 397 349 355 Z`;
+const juan = `
+  M 691 423 Q 698 375 722 355 Q 761 326 815 337
+  Q 859 348 878 391 Q 897 433 878 476 Q 854 519 812 532
+  L 792 540 Q 747 522 692 519 L 682 516 Q 664 467 691 423 Z`;
+---
+<svg class="collage" viewBox="-40 150 1040 1300" role="img" aria-label={alt} focusable="false">
+  <defs>
+    <image id="cover-print" href={poster.src} width="1024" height="1536" />
+    <clipPath id="cover-silhouette"><path d={couple} /></clipPath>
+    <clipPath id="cover-faces"><path d={andreea} /><path d={juan} /></clipPath>
+  </defs>
+  <path class="paper" d={couple} stroke-width="19" />
+  <g clip-path="url(#cover-silhouette)">
+    <use class="monochrome" href="#cover-print" />
+    <use href="#cover-print" clip-path="url(#cover-faces)" />
+  </g>
+</svg>
+<style>
+  .collage { display: block; width: 100%; height: auto; }
+  .paper { fill: var(--paper); stroke: var(--paper); stroke-linejoin: round; }
+  .monochrome { filter: grayscale(1) contrast(1.04); }
+</style>

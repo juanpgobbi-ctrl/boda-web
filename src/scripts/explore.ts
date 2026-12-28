@@ -6,6 +6,7 @@ if (form) init(form);
 function init(form: HTMLFormElement) {
   const config = JSON.parse(form.dataset.config ?? '{}') as Config;
   form.hidden = false;
+  document.querySelector<HTMLElement>('.edit')!.hidden = false;
   const reset = document.getElementById('planner-reset')!;
   const radio = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '';
   const likes = () => [...form.querySelectorAll<HTMLInputElement>('input[name="likes"]:checked')].map((i) => i.value);
@@ -28,7 +29,7 @@ function init(form: HTMLFormElement) {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(answers)) if (v) q.set(k, v);
     if (selected.length) q.set('likes', selected.join(','));
-    history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''));
+    history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash);
     for (const link of document.querySelectorAll<HTMLAnchorElement>('.langs a[hreflang]')) link.search = q.toString();
   }
 
@@ -45,14 +46,17 @@ function init(form: HTMLFormElement) {
     document.getElementById('routes')!.hidden = routes === 0;
 
     let places = 0;
-    for (const section of document.querySelectorAll<HTMLElement>('.scope')) {
+    for (const section of document.querySelectorAll<HTMLDetailsElement>('.scope')) {
       const before = places;
       for (const p of section.querySelectorAll<HTMLElement>('.place')) {
         p.hidden = (!!scope && section.dataset.scope !== scope) || !likesMatch(p) || Number(p.dataset.min) > max;
         if (!p.hidden) places++;
       }
       section.hidden = places === before;
+      section.open = !section.hidden && (!!scope || places - before <= 2 && (!!liked.length || !!days));
+      section.querySelector<HTMLElement>('.count')!.textContent = String(places - before);
     }
+    document.getElementById('matches')!.textContent = '(' + (places + routes) + ')';
     document.getElementById('places-title')!.parentElement!.hidden = places === 0;
     document.getElementById('none')!.hidden = places + routes > 0;
   }

@@ -1,29 +1,55 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import { dict, langPaths, type Locale } from '../../i18n';
+import City from '../../components/City.astro';
+import { dict, href, langPaths, type Locale } from '../../i18n';
+import { WEDDING } from '../../data/wedding';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
 const t = dict(lang);
-// Recommendations are added from the admin area later (D1 table "stays") or here as static data.
-const stays: { name: string; area: string; price: string; url: string }[] = [];
+const s = t.stay;
+const map = (place: string) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place + ', Timișoara, România');
+const route = new URLSearchParams({
+  api:'1', origin:'Piața Unirii, Timișoara', destination:'Parcul Rozelor, Timișoara', travelmode:'walking',
+  waypoints:'Piața Libertății, Timișoara|Piața Victoriei, Timișoara|Catedrala Mitropolitană, Timișoara',
+});
 ---
-<Base lang={lang} slug="stay" title={t.stay.title}>
-  <PageHead title={t.stay.title} intro={t.stay.intro} />
-  <div class="wrap">
-    {stays.length === 0 ? (
-      <p class="empty muted">{t.stay.empty}</p>
-    ) : (
-      <ul class="list">
-        {stays.map((s) => (
-          <li><h2>{s.name}</h2><p class="muted">{s.area} · {s.price}</p><a class="btn" href={s.url} rel="noopener noreferrer" target="_blank">{t.stay.book}</a></li>
-        ))}
-      </ul>
-    )}
+<Base lang={lang} slug="stay" title={s.title}>
+  <PageHead title={s.title} intro={s.intro} />
+  <div class="wrap guide">
+    <City />
+    <div class="areas">
+      {[[s.area, s.hint, 'Piața Unirii'], [s.river, s.green, 'Parcul Rozelor']].map(([title, body, place]) =>
+        <section>
+          <h2>{title}</h2><p>{body}</p>
+          <a href={map(place)}>{t.travel.map} · {place}</a>
+        </section>)}
+    </div>
+    {!WEDDING.date && <section class="advice">
+      <h2>{s.bookNote}</h2>
+      <p>{s.advice}</p>
+      <a href={href(lang,'travel') + '#venue'}>{t.weekend.where}</a>
+    </section>}
+    <section id="walk">
+      <h2>{s.walk}</h2><p>{s.walkText}</p>
+      <a class="btn" href={'https://www.google.com/maps/dir/?' + route}>{s.walkLink}</a>
+    </section>
   </div>
+  <nav class="wrap next-links" aria-label={t.nav.menu}>
+    <a href={href(lang,'travel')}>{t.nav.travel}</a>
+    <a href={href(lang,'explore') + '#food'}>{t.explore.eat}</a>
+    <a href={href(lang,'explore')}>{t.nav.explore}</a>
+  </nav>
 </Base>
 <style>
-  .empty { text-align: center; max-width: 40rem; margin-inline: auto; }
-  .list { list-style: none; padding: 0; display: grid; gap: var(--s-5); }
+  .guide { max-width:50rem; display:grid; gap:2.5rem; }
+  section { display:grid; align-content:start; justify-items:start; gap:.9rem; }
+  .areas { display:grid; grid-template-columns:repeat(2,1fr); gap:3rem; }
+  .areas section { grid-template-rows:auto 1fr auto; }
+  .areas a,.advice a { font-weight:600; color:var(--blue); }
+  .advice { padding:1.75rem; background:var(--surface); border-left:3px solid var(--steel); }
+  #walk { text-align:center; justify-items:center; max-width:54ch; margin:auto; }
+  #walk a { margin-top:.5rem; }
+  @media(max-width:40rem) { .areas { grid-template-columns:1fr; gap:1.75rem; } .advice { padding:1.25rem; } }
 </style>

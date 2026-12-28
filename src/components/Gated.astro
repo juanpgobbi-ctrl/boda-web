@@ -5,7 +5,7 @@ interface Props { lang: Locale; kind: 'gift' | 'events' | 'wedding'; note: strin
 const { lang, kind, note, cta } = Astro.props;
 const t = dict(lang);
 ---
-<div class="gated" data-gated={kind} data-map={t.travel.map} data-lang={lang} data-labels={JSON.stringify({ holder: t.gifts.iban, reference: t.gifts.reference })}>
+<div class="gated" data-gated={kind} data-pending={t.weekend.pending} data-map={t.travel.map} data-lang={lang} data-labels={JSON.stringify({ holder: t.gifts.iban, reference: t.gifts.reference })}>
   <p class="gated-note">{note}</p>
   <a class="btn" href={href(lang, 'rsvp')}>{cta}</a>
   <div class="gated-body" hidden></div>
@@ -13,5 +13,5 @@ const t = dict(lang);
 <script src="../scripts/gated.ts"></script>
 <style>
   .gated { border-top: 1px solid var(--line); padding: var(--s-6) 0 0; display: grid; gap: var(--s-4); justify-items: center; text-align: center; max-width: 40rem; }
-  .gated-note { color: var(--muted); }
+  .gated-note { color:var(--muted); max-width:50ch; }
 </style>

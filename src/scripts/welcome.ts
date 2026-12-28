@@ -12,4 +12,9 @@ async function greet(box: HTMLElement) {
   if (hello) hello.textContent = `${box.dataset.hello}, ${inv.household.name}`;
   if (intro) { intro.textContent = inv.household.intro ?? ''; intro.hidden = !inv.household.intro; }
   box.hidden = false;
+  const action = document.querySelector<HTMLAnchorElement>('#hero-action');
+  if (action) {
+    action.href = action.dataset.reply!;
+    action.textContent = action.dataset.label!;
+  }
 }

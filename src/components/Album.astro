@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import { photo } from '../data/photos';
+import { dict, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const images = [photo('juntos'), photo('viaje'), photo('fiesta')].filter(img => img !== null);
+---
+{images.length > 0 && (
+  <section class="wrap album" aria-labelledby="album">
+    <h2 id="album">{dict(lang).home.album}</h2>
+    <div>
+      {images.map(src => (
+        <figure>
+          <Image src={src} widths={[360, 640, 960]} sizes="(max-width: 40rem) 78vw, 320px" loading="lazy" alt="Juan + Andreea" />
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  .album { max-width:60rem; margin-block:var(--s-8); }
+  h2 { font-size:var(--step-3); text-align:center; }
+  div { display:flex; justify-content:center; align-items:center; margin-top:2rem; }
+  figure { margin:0; max-width:21rem; background:var(--paper); padding:.6rem .6rem 1.5rem; transform:rotate(-3deg); box-shadow:0 .2rem .65rem #232b3317; }
+  figure:nth-child(2) { transform:rotate(3deg); }
+  figure:nth-child(3) { transform:rotate(-2deg); }
+  img { display:block; width:100%; height:auto; filter:grayscale(1); }
+  @media(max-width:40rem) {
+    div { flex-direction:column; }
+    figure { width:80%; align-self:flex-start; margin-left:6%; }
+    figure:nth-child(2) { align-self:flex-end; margin-right:6%; }
+    figure:only-child { align-self:center; margin:0; }
+  }
+</style>

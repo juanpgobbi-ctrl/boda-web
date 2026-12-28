@@ -38,19 +38,45 @@ function init(root: HTMLElement) {
   }
   $('sign-out').addEventListener('click', async () => { await post('/api/session/logout', {}); location.reload(); });
 
+  $('retry').addEventListener('click', () => location.reload());
+
   async function load(focus?: Part) {
     const res = await fetch('/api/invitation', { credentials: 'same-origin' }).catch(() => null);
-    if (!res?.ok) return;
-    const data = (await res.json()) as Invitation;
-    if (!data.signedIn) return; // keep the "scan your QR code" notice
+    // The static preview has no invitation endpoint. A failed refresh after saving
+    // must not suggest sending a locked reply a second time.
+    const data = res?.ok ? await res.json().catch(() => null) as Invitation | null : null;
+    if (!data?.signedIn) {
+      const unavailable = !!focus || (!data && res?.status !== 404 && import.meta.env.BASE_URL === '/');
+      if (focus) $('load-error').querySelector('p')!.textContent = s.savedOffline;
+      $('load-error').hidden = !unavailable;
+      $('reply').hidden = true;
+      $('no-link').hidden = unavailable;
+      return;
+    }
     inv = data;
     $('hello').textContent = `${s.hello}, ${inv.household.name}`;
     $('personal-intro').textContent = inv.household.intro ?? '';
     $('personal-intro').hidden = !inv.household.intro;
-    $('parts').replaceChildren(...inv.household.parts.map(partItem));
+    const parts = inv.household.parts.map(p => {
+      // Keep unsent answers in other open sections when saving one of them.
+      if (focus && focus !== 'wedding' && p.part !== focus && p.state === 'open') {
+        const existing = $('parts').querySelector<HTMLElement>(`.is-open[data-part="${p.part}"]`);
+        if (existing) return existing;
+      }
+      return partItem(p);
+    });
+    $('parts').replaceChildren(...parts);
+    $('load-error').hidden = true;
     $('no-link').hidden = true;
     $('reply').hidden = false;
-    if (focus) document.querySelector<HTMLElement>(`[data-part="${focus}"] summary`)?.focus();
+    if (focus) {
+      $('remaining').hidden = !inv.household.parts.some(p => p.state === 'open');
+      $('received').hidden = false;
+      $('received').focus();
+    } else {
+      const wedding = $('parts').querySelector<HTMLDetailsElement>('[data-part="wedding"].is-open details');
+      if (wedding) wedding.open = true;
+    }
   }
 
   const title = (p: Part) => (p === 'trip' ? s.trip : s.events[p]);
@@ -112,8 +138,10 @@ function init(root: HTMLElement) {
       send.addEventListener('click', async () => {
         send.disabled = back.disabled = true; // no double submits
         err.hidden = true;
+        send.textContent = s.saving;
         const res = await post('/api/rsvp', { part, ...payload });
         if (res.ok) return load(part);
+        send.textContent = s.send;
         send.disabled = back.disabled = false;
         const code = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? '';
         const messages: Record<string, string> = {
@@ -181,7 +209,7 @@ function init(root: HTMLElement) {
     }
     const v = p.attends[part];
     const answer = yesNo(`${key}.${part}`, [['yes', s.yes], ['no', s.no]], v === undefined ? '' : v ? 'yes' : 'no', `${s.attends}: ${p.name ?? fallback}`);
-    fs.append(answer);
+    fs.append(el('div', { class: 'attendance' }, [el('span', {}, s.attends), answer]));
     if (part === 'wedding') {
       const menu = el('select', { name: `${key}.menu` }, MENUS.map(([val, label]) => el('option', { value: val, ...((p.menu ?? (p.isChild ? 'kids' : 'standard')) === val ? { selected: '' } : {}) }, label)));
       const food = el('div', { class: 'grid2', ...(v ? {} : { hidden: '' }) }, [labelled(menu, s.menu), labelled(input(`${key}.diet`, p.diet, { maxlength: '200' }), s.diet)]);
@@ -234,7 +262,7 @@ function init(root: HTMLElement) {
       if (reply?.arrival || reply?.departure) lines.push([`${s.arrival}, ${s.departure}`, [dates.join(' – ')]]);
       if (reply?.staying) lines.push([s.staying, [reply.staying]]);
       const extras = [reply?.needHelp ? s.needHelp : '', reply?.shuttle ? s.shuttle : ''].filter(Boolean);
-      if (extras.length || !lines.length) lines.push([s.trip, extras.length ? extras : ['?']]);
+      if (extras.length || !lines.length) lines.push([s.trip, extras.length ? extras : [s.noExtras]]);
     } else {
       const describe = (r: Row) => [r.age ? `${r.name} (${r.age})` : r.name, ...(part === 'wedding' && r.attends ? [MENUS.find(([k]) => k === r.menu)?.[1] ?? '', r.diet] : [])].filter(Boolean).join(', ');
       const yes = rows.filter((r) => r.attends === true), no = rows.filter((r) => r.attends === false);

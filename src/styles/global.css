@@ -56,7 +56,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust:100%; scroll-padding-top:6rem; }
 
 body {
   margin: 0;
@@ -99,7 +99,7 @@ a:hover { color: var(--accent); }
   display: inline-flex; align-items: center; gap: var(--s-2);
   min-height: 48px; padding: 0 var(--s-5);
   border-radius: var(--radius); border: 1px solid var(--blue);
-  font: 600 var(--step-1) / 1 var(--font-text); text-decoration: none; cursor: pointer;
+  font: 600 var(--step-1) / 1.25 var(--font-text); text-align:center; justify-content:center; padding-block:.65rem; text-decoration: none; cursor: pointer;
   background: transparent; color: var(--blue);
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
@@ -110,13 +110,24 @@ a:hover { color: var(--accent); }
 .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
 
 /* Page header used by inner pages: centred title with a hand-drawn underline (see PageHead.astro) */
-.page-head { padding-block: var(--s-8) var(--s-7); display: grid; justify-items: center; text-align: center; }
+.page-head { padding-block:clamp(2.5rem,6vw,4.5rem) clamp(2rem,4vw,3rem); display:grid; justify-items: center; text-align: center; }
 .page-head h1 { font-size: var(--step-4); max-width: 16ch; }
 .page-head p { margin-top: var(--s-5); font-size: 1.1875rem; line-height: 1.5; color: var(--ink); max-width: 42ch; hyphens: manual; }
 
 .hand { font-family: var(--font-hand); line-height: 1; }
 
 
+.next-links { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.25rem 1.5rem; margin-top:3rem; }
+.next-links a { color:var(--blue); padding:.65rem 0; font-weight:600; }
+.next-links a::after { content:' →'; }
+.gated-body { overflow-wrap:anywhere; min-width:0; }
+.gated-body dl { margin:0; }
+.gated-body dt { font-weight:600; color:var(--blue); }
+.gated-body dd { margin:0 0 .7rem; }
+@media(max-width: 32rem) {
+  .page-head p { font-size:1.1rem; margin-top:1rem; }
+  .page-head h1 { line-height:1.15; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

@@ -1,4 +1,5 @@
 ---
+import Sketch from '../../components/Sketch.astro';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Gated from '../../components/Gated.astro';
@@ -11,9 +12,11 @@ const t = dict(lang);
 <Base lang={lang} slug="gifts" title={t.gifts.title}>
   <PageHead title={t.gifts.title} intro={t.gifts.intro} />
   <div class="wrap body">
+    <Sketch kind="letter" />
     <p class="read">{t.gifts.dar}</p>
     <Gated lang={lang} kind="gift" note={t.gifts.gated} cta={t.gifts.unlock} />
   </div>
 </Base>
 <style>.body { display: grid; gap: var(--s-6); justify-items: center; }
-  .body > p { text-align: center; }</style>
+  .body > p { text-align:center; max-width:42ch; }
+  .body :global(svg) { color:var(--blue); --sketch:5.5rem; }</style>
