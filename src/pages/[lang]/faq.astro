@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
 import { dict, langPaths, type Locale } from '../../i18n';
 
 export const getStaticPaths = langPaths;
@@ -7,7 +8,7 @@ const lang = Astro.params.lang as Locale;
 const t = dict(lang);
 ---
 <Base lang={lang} slug="faq" title={t.faq.title}>
-  <header class="page-head wrap"><h1>{t.faq.title}</h1></header>
+  <PageHead title={t.faq.title} />
   <div class="wrap qa">
     {t.faq.items.map(([q, a]) => (
       <details><summary>{q}</summary><p class="read">{a}</p></details>
@@ -15,11 +16,11 @@ const t = dict(lang);
   </div>
 </Base>
 <style>
-  .qa { max-width: 48rem; }
+  .qa { max-width: 48rem; hyphens: manual; }
   details { border-bottom: 1px solid var(--line); }
   summary { cursor: pointer; padding-block: var(--s-4); font-weight: 600; font-size: var(--step-2); list-style: none; display: flex; justify-content: space-between; gap: var(--s-4); }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; color: var(--accent); font-family: var(--font-display); transition: transform var(--dur-fast) var(--ease-out); }
+  summary::after { content: '+'; color: var(--olive); font-family: var(--font-display); transition: transform var(--dur-fast) var(--ease-out); }
   details[open] summary::after { transform: rotate(45deg); }
   details p { padding-bottom: var(--s-5); }
 </style>

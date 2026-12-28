@@ -47,6 +47,8 @@ export const onRequestDelete: PagesFunction<Env> = async ({ env, params }) => {
   const id = idOf(params.id);
   if (!id) return error('invalid', 400);
   await env.DB.batch([
+    env.DB.prepare('DELETE FROM reply_parts WHERE household_id = ?').bind(id),
+    env.DB.prepare('DELETE FROM reopened_parts WHERE household_id = ?').bind(id),
     env.DB.prepare('DELETE FROM replies WHERE household_id = ?').bind(id),
     env.DB.prepare('DELETE FROM people WHERE household_id = ?').bind(id),
     env.DB.prepare('DELETE FROM households WHERE id = ?').bind(id),

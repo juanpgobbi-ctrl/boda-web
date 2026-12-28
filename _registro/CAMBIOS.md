@@ -1,4 +1,28 @@
+## 2026-12-28 — Estilo retro minimalista
+- Portada con una única imagen 4:5, anuncio vintage compartido por Juan, tratamiento monocromático y recorte no destructivo en CSS; marco acero y nombres a -6°.
+- Paleta hueso, azul oscuro, acero e oliva de acento; títulos moderados, saludos sin manuscrita, secciones y listas de una columna.
+- Se preservan navegación, idiomas, RSVP y fuentes locales. Sin cambios en la API ni en la base de datos.
+
 # Registro de cambios · boda-web
+
+## 2026-12-25 — Construir — Más aire, dos QR y confirmación por partes con aviso por mail
+- Pedido: "ponerle más aire y hacerlo un poco más minimalista" · "que no se gaste por completo, sino que se pueda gastar por partes… confirmación a la boda, a la cena anterior, al desayuno siguiente" · "si quieren cambiar algo, que me tengan que mandar un mail. Yo se los puedo reabrir"
+- Antes: 9f6377e (más el rediseño de abajo) · Después: sin commit todavía
+- Diseño: portada con una foto, una franja azul y una lista; menú plegado en el celular; sin íconos ni recuadros
+- Confirmación: functions/api/rsvp.ts, functions/_lib/{validate,parts,mail,link,open}.ts, functions/api/invitation.ts, functions/api/admin/reopen/[id].ts (nuevo), db/schema.sql (tablas reply_parts y reopened_parts), src/scripts/{rsvp,admin,card-image,guest-xlsx}.ts, src/pages/[lang]/rsvp.astro, src/i18n/*.ts
+- Quitado: códigos de invitación (functions/c/, functions/_lib/code-format.ts)
+- Verificado: 57 tests; flujo completo en local (crear, confirmar con pareja e hijo, reenvío 409, tres envíos a la vez = uno solo, reabrir, volver a enviar); los dos QR se leen. NO verificado: envío real de mail (falta la cuenta de Brevo)
+- En local: correr `npm run db:init` para crear las tablas nuevas
+
+## 2026-12-25 — Construir — Rediseño: paleta acero/hueso con detalles oliva, marcos ondulados, fotos en blanco y negro
+- Pedido: "que edites el diseño basado en, primero, la paleta de colores… y después en el estilo… El estilo me gustan esas imágenes donde le marcan los bordes con color… La estructura me gusta de las primeras que aparecen en blanco y negro"
+- Ajuste del mismo día: "tiene demasiado verde… quiero que esté más en azul… un poco más minimalista" → azul en títulos, botón, marco y pie; verde solo en detalles; menos adornos; vuelve Gloock
+- Antes: 9f6377e · Después: sin commit todavía (cambios en la carpeta)
+- Archivos nuevos: src/components/{Photo,Scene,Doodle,PageHead}.astro, src/lib/wavy.ts, src/data/photos.ts, src/assets/{fonts,wavy,photos}/
+- Archivos cambiados: src/styles/global.css, src/layouts/Base.astro, src/pages/[lang]/*.astro, src/pages/404.astro, src/pages/admin/index.astro (colores), src/components/Gated.astro, src/scripts/card-image.ts (colores), src/i18n/*.ts (home.more), public/favicon.svg, DESIGN.md
+- Sin uso desde ahora: src/components/Board.astro (se puede borrar)
+- No se tocó: functions/, db/, lógica del RSVP, planificador ni admin
+- Deshacer todo antes del commit: `git restore .` (los archivos nuevos quedan sin uso)
 
 ## 2026-12-16 — Construir — Idea: moverse por Timișoara y Rumania, y moneda
 - Pedido: "sumar a las ideas, medios de transporte a usar en timisoara, basic informacion about rumania to get around, lei vs usd, vs euro, vs arg peso"

@@ -11,7 +11,7 @@ const { lang, slug = '', title } = Astro.props;
 const t = dict(lang);
 const pageTitle = title ? `${title} · ${t.meta.title}` : t.meta.title;
 const nav = [
-  ['weekend', t.nav.weekend], ['rsvp', t.nav.rsvp], ['travel', t.nav.travel], ['stay', t.nav.stay],
+  ['weekend', t.nav.weekend], ['travel', t.nav.travel], ['stay', t.nav.stay],
   ['explore', t.nav.explore], ['gifts', t.nav.gifts], ['faq', t.nav.faq],
 ] as const;
 const site = Astro.site?.origin ?? '';
@@ -25,7 +25,7 @@ const site = Astro.site?.origin ?? '';
     <meta name="description" content={t.meta.description} />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#16233a" />
+    <meta name="theme-color" content="#e2dcd0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={site + href(l, slug)} />)}
     <link rel="alternate" hreflang="x-default" href={site + href('en', slug)} />
@@ -34,7 +34,7 @@ const site = Astro.site?.origin ?? '';
     <a class="skip" href="#main">{t.nav.skip}</a>
     <header class="site-head">
       <div class="wrap bar">
-        <a class="mark" href={href(lang)} aria-label={t.nav.home}>J <span aria-hidden="true">&amp;</span> A</a>
+        <a class="mark" href={href(lang)} aria-label={t.nav.home}>J <span aria-hidden="true">+</span> A</a>
         <nav class="main-nav" aria-label={t.nav.menu}>
           <ul class="nav">
             {nav.map(([s, label]) => (
@@ -42,21 +42,31 @@ const site = Astro.site?.origin ?? '';
             ))}
           </ul>
         </nav>
-        <nav class="langs" aria-label={t.nav.language}>
-          {LOCALES.map((l) => (
-            <a href={href(l, slug)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
-          ))}
-        </nav>
+        <a class="rsvp-link" href={href(lang, 'rsvp')} aria-current={slug === 'rsvp' ? 'page' : undefined}>{t.nav.rsvp}</a>
+        <details class="menu">
+          <summary>{t.nav.menu}</summary>
+          <nav aria-label={t.nav.menu}>
+            <ul>
+              {nav.map(([s, label]) => (
+                <li><a href={href(lang, s)} aria-current={s === slug ? 'page' : undefined}>{label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </details>
       </div>
     </header>
     <main id="main">
       <slot />
     </main>
     <footer class="site-foot">
-      <div class="wrap foot">
-        <p class="foot-names">Juan &amp; Andreea</p>
-        <p class="muted">{t.footer.made}</p>
-        <p><a href={href(lang, 'privacy')}>{t.footer.privacy}</a></p>
+      <div class="wrap foot-in">
+        <p class="foot-names hand">Juan <i>+</i> Andreea</p>
+        <nav class="langs" aria-label={t.nav.language}>
+          {LOCALES.map((l) => (
+            <a href={href(l, slug)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{dict(l).meta.langName}</a>
+          ))}
+        </nav>
+        <p class="muted small">{t.footer.made} <a href={href(lang, 'privacy')}>{t.footer.privacy}</a></p>
       </div>
     </footer>
     <script src="../scripts/lang.ts"></script>
@@ -66,25 +76,34 @@ const site = Astro.site?.origin ?? '';
 <style>
   .skip { position: absolute; left: var(--s-4); top: -100px; background: var(--ink); color: var(--bg); padding: var(--s-2) var(--s-4); z-index: 10; }
   .skip:focus { top: var(--s-4); }
-  .site-head { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 5; }
-  .bar { display: flex; align-items: center; gap: var(--s-5); min-height: 64px; }
-  .mark { font-family: var(--font-display); font-size: var(--step-2); text-decoration: none; white-space: nowrap; }
-  .mark span { color: var(--accent); }
-  nav { min-width: 0; }
-  .nav { display: flex; gap: var(--s-4); list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
-  .nav a, .langs a { text-decoration: none; font-size: var(--step-0); font-weight: 600; white-space: nowrap; display: inline-block; padding-block: var(--s-3); }
-  .nav a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--accent); }
-  .langs { margin-left: auto; display: flex; gap: var(--s-3); }
-  .langs a { color: var(--muted); letter-spacing: 0.04em; }
-  .langs a[aria-current='true'] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
-  .site-foot { margin-top: var(--s-9); border-top: 1px solid var(--line); padding-block: var(--s-7); }
-  .foot { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); align-items: baseline; }
-  .foot-names { font-family: var(--font-display); font-size: var(--step-2); }
+  .site-head { background: var(--bg); position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--steel); }
+  .bar { display: flex; align-items: center; gap: var(--s-5); min-height: 76px; }
+  .mark { font-family: var(--font-text); font-size: 1.125rem; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; margin-right: auto; }
+  .mark span { color: var(--olive); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .nav { display: flex; gap: var(--s-5); }
+  .nav a { text-decoration: none; font-size: 0.9375rem; white-space: nowrap; display: inline-block; padding-block: var(--s-3); }
+  .nav a[aria-current='page'], .menu a[aria-current='page'], .langs a[aria-current='true'] { text-decoration: underline solid var(--olive) 1.5px; text-underline-offset: 0.4em; }
+  .rsvp-link { border: 1px solid var(--blue); color: var(--blue); padding: 0 var(--s-4); min-height: 44px; display: inline-flex; align-items: center; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; }
+  .rsvp-link:hover, .rsvp-link[aria-current='page'] { background: var(--blue); color: var(--bg); }
 
-  @media (max-width: 860px) {
-    .bar { flex-wrap: wrap; gap: 0 var(--s-4); padding-top: var(--s-2); }
-    .main-nav { order: 3; width: 100%; }
-    .langs { order: 2; width: auto; }
-    .nav { gap: var(--s-4); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .menu { display: none; }
+  .menu summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.9375rem; text-decoration: underline 1px; text-underline-offset: 0.3em; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu nav { position: absolute; inset: 100% 0 auto; background: var(--bg); padding: var(--s-4) var(--s-5) var(--s-7); border-bottom: 1px solid var(--line); }
+  .menu nav a { display: block; padding-block: var(--s-3); text-decoration: none; font: 400 var(--step-2) / 1.2 var(--font-text); color: var(--blue); border-bottom: 1px solid var(--line); }
+
+  .site-foot { padding-block: var(--s-9) var(--s-7); }
+  .foot-in { display: grid; justify-items: center; text-align: center; gap: var(--s-5); }
+  .foot-names { font-size: 2.5rem; }
+  .foot-names i { font-style: normal; color: var(--olive); }
+  .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s-5); }
+  .langs a { text-decoration: none; font-size: 0.9375rem; padding-block: var(--s-3); }
+  .small { font-size: 0.9375rem; }
+  .small a { margin-left: var(--s-3); }
+
+  @media (max-width: 1000px) {
+    .main-nav { display: none; }
+    .menu { display: block; }
   }
 </style>

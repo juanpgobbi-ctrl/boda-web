@@ -9,7 +9,7 @@ const person = (name: string, extra: Partial<XHousehold['people'][number]> = {})
 });
 const household = (name: string, people: XHousehold['people'], reply = true): XHousehold => ({
   name, lang: 'es', side: 'J', group: 'AR', plusOne: false, events: { welcome: true, wedding: true, lunch: false },
-  code: 'ABC-DEF', qrLink: 'https://x.test/i/1-abc?c=ABCDEF', people,
+  link: 'https://x.test/i/1-abc', people,
   reply: reply ? { updatedAt: '2028-03-01 10:00:00', arrival: '2028-06-08', departure: null, staying: null, needHelp: false, shuttle: true, contact: null, song: null, message: '=cmd|1' } : null,
 });
 
@@ -31,7 +31,7 @@ describe('guest workbook', () => {
   });
   it('has one row per person, a frozen header and a filter over all columns', () => {
     expect(guests.match(/<row /g)).toHaveLength(5);
-    expect(guests).toContain('<autoFilter ref="A1:Z5"/>');
+    expect(guests).toContain('<autoFilter ref="A1:Y5"/>');
     expect(guests).toContain('state="frozen"');
   });
   it('keeps guest text as text, never a formula', () => {

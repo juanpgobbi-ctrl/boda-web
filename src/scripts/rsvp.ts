@@ -1,257 +1,284 @@
-// RSVP client. All guest data is rendered with textContent / DOM APIs (never innerHTML).
-// The server re-validates everything; this file only builds the form and collects it.
-import { normalizeCode } from '../../functions/_lib/code-format';
-
+// RSVP client. The reply has separate parts (wedding, welcome, Sunday, trip). Each one is sent once, after a review
+// step, and is then shown read-only. All guest data is rendered with textContent / DOM APIs (never innerHTML), and
+// the server re-validates everything.
 type EventKey = 'welcome' | 'wedding' | 'lunch';
-type Phase = 'open' | 'extras' | 'closed';
+type Part = EventKey | 'trip';
+type Kind = 'plusOne' | 'child';
 interface Person {
   id: number; name: string | null; isChild: boolean; age: number | null; isPlusOne: boolean; addedByGuest: boolean;
   attends: Partial<Record<EventKey, boolean>>; menu: string | null; diet: string | null;
 }
+interface PartInfo { part: Part; state: 'open' | 'sent' | 'later' | 'closed'; sentAt: string | null }
+interface Reply { arrival: string | null; departure: string | null; staying: string | null; needHelp: boolean; shuttle: boolean; contact: string | null; song: string | null; message: string | null }
 interface Invitation {
   signedIn: boolean;
-  household: {
-    name: string; intro: string | null; events: EventKey[]; phase: Phase; deadlines: { rsvp: string; extras: string };
-    plusOneAllowed: boolean; canEdit: boolean;
-  };
+  household: { name: string; intro: string | null; deadlines: { rsvp: string; extras: string }; plusOneAllowed: boolean; parts: PartInfo[]; consented: boolean };
   people: Person[];
-  reply: Record<string, string | boolean | null> | null;
+  reply: Reply | null;
 }
-type Kind = 'plusOne' | 'child';
+interface Row { name: string; isChild: boolean; age: string; attends?: boolean; menu: string; diet: string }
 
-const EXTRA_EVENTS: EventKey[] = ['welcome', 'lunch'];
-const EXTRA_FIELDS = ['arrival', 'departure', 'staying', 'needHelp', 'shuttle', 'contact', 'song', 'message', 'consent'];
-const blank = (isChild: boolean): Omit<Person, 'id'> => ({
-  name: null, isChild, age: null, isPlusOne: !isChild, addedByGuest: true, attends: {}, menu: null, diet: null,
-});
-const dmy = (iso: string) => iso.split('-').reverse().join('.');
+const dmy = (iso: string) => iso.slice(0, 10).split('-').reverse().join('.');
+const blank = (isChild: boolean): Omit<Person, 'id'> => ({ name: null, isChild, age: null, isPlusOne: !isChild, addedByGuest: true, attends: {}, menu: null, diet: null });
 
 const root = document.getElementById('rsvp');
 if (root) init(root);
 
 function init(root: HTMLElement) {
   const s = JSON.parse(root.dataset.strings ?? '{}');
-  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const noLink = $('no-link');
-  const replyForm = $<HTMLFormElement>('reply-form');
-  const codeInput = $<HTMLInputElement>('code');
-  const show = (node: HTMLElement, msg: string) => { node.textContent = msg; node.hidden = false; };
-
-  let events: EventKey[] = [];
-  let phase: Phase = 'open';
-  let newCount = 0;
-  const removed = new Set<number>();
+  const MENUS: [string, string][] = [['standard', s.menuStandard], ['vegetarian', s.menuVegetarian], ['vegan', s.menuVegan], ['kids', s.menuKids]];
+  const $ = (id: string) => document.getElementById(id)!;
+  let inv: Invitation;
+  let count = 0;
 
   // /i/… sends people with a broken or old link here with ?link=invalid.
   if (new URLSearchParams(location.search).get('link') === 'invalid') {
     $('bad-link').hidden = false;
     history.replaceState(null, '', location.pathname);
   }
+  $('sign-out').addEventListener('click', async () => { await post('/api/session/logout', {}); location.reload(); });
 
-  $('sign-out').addEventListener('click', async () => {
-    await post('/api/session/logout', {});
-    location.reload();
-  });
-
-  replyForm.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const err = $('reply-error');
-    const ok = $('reply-ok');
-    err.hidden = true; ok.hidden = true;
-    const submit = replyForm.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (submit) submit.disabled = true; // no double submits
-    const payload: Record<string, unknown> = collect();
-    if (!$('code-box').hidden) {
-      const code = normalizeCode(codeInput.value);
-      if (!code) {
-        if (submit) submit.disabled = false;
-        codeInput.setAttribute('aria-invalid', 'true');
-        codeInput.focus();
-        return show(err, s.errCode);
-      }
-      payload.code = code;
-    }
-    const res = await post('/api/rsvp', payload);
-    if (submit) submit.disabled = false;
-    if (res.ok) { codeInput.removeAttribute('aria-invalid'); show(ok, s.saved); return loadInvitation(); }
-    const body = await res.json().catch(() => ({}));
-    const messages: Record<string, string> = {
-      plusOne: s.errPlusOne, name: s.errName, dates: s.errDates,
-      duplicate: s.errDuplicate, consent: s.errConsent, locked: s.errLocked, closed: s.closed,
-      code: s.errCode, limited: s.errLimited,
-    };
-    if (body.error === 'code') codeInput.setAttribute('aria-invalid', 'true');
-    show(err, messages[body.error] ?? s.errNetwork);
-  });
-
-  $('add-child').addEventListener('click', () => {
-    const fs = personFieldset(`n${newCount++}`, blank(true), 'child');
-    $('children-list').append(fs);
-    fs.querySelector<HTMLInputElement>('input')?.focus();
-  });
-
-  replyForm.addEventListener('change', (ev) => {
-    const target = ev.target as HTMLInputElement;
-    if (target.name !== 'partnerChoice') return;
-    const box = $('partner-person');
-    const current = box.querySelector<HTMLElement>('fieldset');
-    if (target.value === 'alone' && current) {
-      if (current.dataset.key?.startsWith('p')) removed.add(Number(current.dataset.key.slice(1)));
-      current.remove();
-    }
-    if (target.value === 'with' && !current) box.append(personFieldset(`n${newCount++}`, blank(false), 'plusOne'));
-  });
-
-  async function loadInvitation() {
+  async function load(focus?: Part) {
     const res = await fetch('/api/invitation', { credentials: 'same-origin' }).catch(() => null);
     if (!res?.ok) return;
-    const inv = (await res.json()) as Invitation;
-    if (!inv.signedIn) return; // keep the 'open your personal link' notice
-    render(inv);
-    noLink.hidden = true;
-    replyForm.hidden = false;
+    const data = (await res.json()) as Invitation;
+    if (!data.signedIn) return; // keep the "scan your QR code" notice
+    inv = data;
+    $('hello').textContent = `${s.hello}, ${inv.household.name}`;
+    $('personal-intro').textContent = inv.household.intro ?? '';
+    $('personal-intro').hidden = !inv.household.intro;
+    $('parts').replaceChildren(...inv.household.parts.map(partItem));
+    $('no-link').hidden = true;
+    $('reply').hidden = false;
+    if (focus) document.querySelector<HTMLElement>(`[data-part="${focus}"] summary`)?.focus();
   }
 
-  function render(inv: Invitation) {
-    const h = inv.household;
-    events = h.events;
-    phase = h.phase;
-    removed.clear();
-    $('hello').textContent = `${s.hello}, ${h.name}`;
-    $('personal-intro').textContent = h.intro ?? '';
-    $('personal-intro').hidden = !h.intro;
-    $('code-box').hidden = h.canEdit;
-    $('invited').textContent = `${s.invitedTo}: ${h.events.map((e) => s.events[e]).join(' · ')}`;
-
-    const invited = inv.people.filter((p) => !p.addedByGuest);
-    const partner = inv.people.find((p) => p.addedByGuest && p.isPlusOne);
-    const children = inv.people.filter((p) => p.addedByGuest && p.isChild);
-    $('people').replaceChildren(...invited.map((p) => personFieldset(`p${p.id}`, p)));
-
-    $('partner').hidden = !h.plusOneAllowed;
-    $('partner-person').replaceChildren(...(partner ? [personFieldset(`p${partner.id}`, partner, 'plusOne')] : []));
-    replyForm.querySelectorAll<HTMLInputElement>('[name="partnerChoice"]').forEach((r) => { r.checked = r.value === (partner ? 'with' : 'alone'); });
-
-    $('children').hidden = false;
-    $('children-list').replaceChildren(...children.map((p) => personFieldset(`p${p.id}`, p, 'child')));
-
-    if (inv.reply) fill(inv.reply);
-    $('deadlines').textContent = phase === 'open'
-      ? `${s.deadline} ${dmy(h.deadlines.rsvp)}. ${s.extrasLater} ${dmy(h.deadlines.extras)}.`
-      : '';
-    applyPhase(h.deadlines.extras);
+  const title = (p: Part) => (p === 'trip' ? s.trip : s.events[p]);
+  function status(p: PartInfo) {
+    if (p.state === 'sent') return `${s.sentOn} ${dmy(p.sentAt ?? '')}`;
+    if (p.state === 'later') return s.later;
+    if (p.state === 'closed') return s.closedPart;
+    return `${s.until} ${dmy(p.part === 'wedding' ? inv.household.deadlines.rsvp : inv.household.deadlines.extras)}`;
   }
 
-  /** Locks what can no longer change after each deadline. */
-  function applyPhase(extrasDeadline: string) {
-    const note = $('phase-note');
-    note.hidden = phase === 'open';
-    if (phase === 'extras') note.textContent = `${s.extrasOnly} ${dmy(extrasDeadline)}`;
-    if (phase === 'closed') note.textContent = s.closed;
-    replyForm.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, select, textarea, button').forEach((node) => {
-      if (node.id === 'sign-out') return;
-      const field = node.getAttribute('name')?.split('.').pop() ?? '';
-      const stillOpen = phase === 'open'
-        || (phase === 'extras' && (EXTRA_EVENTS.includes(field as EventKey) || EXTRA_FIELDS.includes(field) || node.type === 'submit'));
-      node.disabled = !stillOpen;
+  /** One part of the reply: a row that opens. Parts that cannot be used yet are plain rows. */
+  function partItem(p: PartInfo) {
+    const head = [el('span', { class: 'p-title' }, title(p.part)), el('span', { class: 'p-status' }, status(p))];
+    if (p.state === 'later' || p.state === 'closed') return el('li', { class: 'part is-off', 'data-part': p.part }, [el('div', { class: 'p-head' }, head)]);
+    const body = el('div', { class: 'p-body' }, p.state === 'sent'
+      ? [summary(p.part, savedRows(p.part), inv.reply), el('p', { class: 'muted' }, s.changeNote)]
+      : [partForm(p.part)]);
+    return el('li', { class: `part is-${p.state}`, 'data-part': p.part }, [el('details', {}, [el('summary', { class: 'p-head' }, head), body])]);
+  }
+
+  // ---------- form ----------
+  function partForm(part: Part) {
+    const form = el('form', { novalidate: '' }) as HTMLFormElement;
+    const removed: number[] = [];
+    const fields = el('div', { class: 'fields' });
+    if (part === 'trip') fields.append(...tripFields());
+    else fields.append(...peopleFields(part, removed));
+    // Consent goes with the wedding part, or with every part if they are not invited to it.
+    if (part === 'wedding' || !inv.household.parts.some((x) => x.part === 'wedding')) fields.append(check('consent', s.consent, inv.household.consented));
+
+    const err = el('p', { class: 'error', role: 'alert', hidden: '' });
+    const next = el('button', { class: 'btn btn--primary', type: 'submit' }, s.review);
+    const step1 = el('div', { class: 'step' }, [fields, next]);
+    const step2 = el('div', { class: 'step', hidden: '' });
+    form.append(step1, step2, err);
+    const fail = (msg: string) => { err.textContent = msg; err.hidden = false; };
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (step1.hidden) return;
+      err.hidden = true;
+      const { rows, reply } = collect(form, removed);
+      if (part !== 'trip' && rows.some((r) => r.attends === undefined)) return fail(s.errAnswer);
+      if (rows.some((r) => !r.name.trim())) return fail(s.errName);
+      if (reply.arrival && reply.departure && reply.departure < reply.arrival) return fail(s.errDates);
+      if (form.elements.namedItem('consent') && !reply.consent) return fail(s.errConsent);
+      review();
     });
-    replyForm.querySelectorAll<HTMLElement>('.remove, #add-child').forEach((b) => { b.hidden = phase !== 'open'; });
+
+    function review() {
+      const { rows, reply, payload } = collect(form, removed);
+      const heading = el('h3', { tabindex: '-1' }, s.reviewTitle);
+      const back = el('button', { class: 'btn', type: 'button' }, s.back) as HTMLButtonElement;
+      const send = el('button', { class: 'btn btn--primary', type: 'button' }, s.send) as HTMLButtonElement;
+      step2.replaceChildren(heading, summary(part, rows, reply as unknown as Reply), el('p', { class: 'muted' }, s.reviewNote), el('p', { class: 'actions' }, [send, back]));
+      step1.hidden = true; step2.hidden = false;
+      heading.focus();
+      back.addEventListener('click', () => { step2.hidden = true; step1.hidden = false; err.hidden = true; next.focus(); });
+      send.addEventListener('click', async () => {
+        send.disabled = back.disabled = true; // no double submits
+        err.hidden = true;
+        const res = await post('/api/rsvp', { part, ...payload });
+        if (res.ok) return load(part);
+        send.disabled = back.disabled = false;
+        const code = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? '';
+        const messages: Record<string, string> = {
+          answer: s.errAnswer, name: s.errName, plusOne: s.errPlusOne, dates: s.errDates, duplicate: s.errDuplicate,
+          consent: s.errConsent, sent: s.errSent, closed: s.closedPart, later: s.later, auth: s.errAuth,
+        };
+        fail(messages[code] ?? s.errNetwork);
+      });
+    }
+    return form;
   }
 
-  function personFieldset(key: string, p: Omit<Person, 'id'>, kind?: Kind) {
-    const fs = el('fieldset', { class: 'person', 'data-key': key, ...(kind ? { 'data-kind': kind } : {}) });
-    const legend = el('legend', {}, p.name ?? (kind === 'plusOne' ? s.partnerName : kind === 'child' ? s.addChild : ''));
-    fs.append(legend);
-    if (kind) {
-      const name = el('input', { name: `${key}.name`, maxlength: '80', required: '', autocomplete: 'off' }) as HTMLInputElement;
-      name.value = p.name ?? '';
-      name.addEventListener('input', () => { legend.textContent = name.value || (kind === 'plusOne' ? s.partnerName : s.addChild); });
-      fs.append(labelled(name, kind === 'plusOne' ? s.partnerName : s.childName));
-    }
-    if (kind === 'child') {
-      const age = el('input', { name: `${key}.age`, type: 'number', min: '0', max: '17', step: '1', inputmode: 'numeric' }) as HTMLInputElement;
-      age.value = p.age === null ? '' : String(p.age);
-      fs.append(labelled(age, s.childAge));
-    }
-    for (const e of events) {
-      const group = el('div', { role: 'radiogroup', class: 'attend', 'aria-label': `${s.attends}: ${s.events[e]}` });
-      group.append(el('span', {}, s.events[e]));
-      for (const [val, label] of [['yes', s.yes], ['no', s.no]] as const) {
-        const input = el('input', { type: 'radio', name: `${key}.${e}`, value: val }) as HTMLInputElement;
-        input.checked = p.attends[e] === (val === 'yes');
-        group.append(labelled(input, label, 'check'));
-      }
-      fs.append(group);
-    }
-    const menu = el('select', { name: `${key}.menu` }) as HTMLSelectElement;
-    for (const [val, label] of [['standard', s.menuStandard], ['vegetarian', s.menuVegetarian], ['vegan', s.menuVegan], ['kids', s.menuKids]]) {
-      const option = el('option', { value: val }, label) as HTMLOptionElement;
-      option.selected = (p.menu ?? (p.isChild ? 'kids' : 'standard')) === val;
-      menu.append(option);
-    }
-    fs.append(labelled(menu, s.menu));
-    const diet = el('input', { name: `${key}.diet`, maxlength: '200' }) as HTMLInputElement;
-    diet.value = p.diet ?? '';
-    fs.append(labelled(diet, s.diet));
-    if (kind === 'child') {
-      const remove = el('button', { type: 'button', class: 'btn remove' }, s.remove);
-      remove.addEventListener('click', () => {
-        if (key.startsWith('p')) removed.add(Number(key.slice(1)));
-        fs.remove();
-        $('add-child').focus(); // keep keyboard focus in the form
+  function peopleFields(part: EventKey, removed: number[]) {
+    if (part !== 'wedding') return inv.people.map((p) => personField(part, `p${p.id}`, p));
+    const out: HTMLElement[] = inv.people.filter((p) => !p.addedByGuest).map((p) => personField(part, `p${p.id}`, p));
+
+    if (inv.household.plusOneAllowed) {
+      const partner = inv.people.find((p) => p.addedByGuest && p.isPlusOne);
+      const box = el('div', {}, partner ? [personField(part, `p${partner.id}`, partner, 'plusOne')] : []);
+      const choice = yesNo('partnerChoice', [['with', s.withPartner], ['alone', s.alone]], partner ? 'with' : 'alone');
+      choice.addEventListener('change', (ev) => {
+        const current = box.querySelector<HTMLElement>('fieldset');
+        const wants = (ev.target as HTMLInputElement).value === 'with';
+        if (!wants && current) { drop(current, removed); current.remove(); }
+        if (wants && !current) box.append(personField(part, `n${count++}`, blank(false), 'plusOne'));
       });
-      fs.append(remove);
+      out.push(el('fieldset', { class: 'group' }, [el('legend', {}, s.partnerTitle), choice, box]));
+    }
+
+    const kids = el('div', { class: 'kids' }, inv.people.filter((p) => p.addedByGuest && p.isChild).map((p) => childField(part, `p${p.id}`, p, removed)));
+    const add = el('button', { class: 'btn', type: 'button' }, s.addChild);
+    add.addEventListener('click', () => { const f = childField(part, `n${count++}`, blank(true), removed); kids.append(f); f.querySelector('input')?.focus(); });
+    out.push(el('fieldset', { class: 'group' }, [el('legend', {}, s.childrenTitle), kids, add]));
+
+    const r = inv.reply;
+    out.push(el('div', { class: 'group' }, [
+      labelled(input('contact', r?.contact, { maxlength: '120', autocomplete: 'email' }), s.contact),
+      labelled(input('song', r?.song, { maxlength: '120' }), `${s.song} (${s.optional})`),
+      labelled(textarea('message', r?.message), `${s.message} (${s.optional})`),
+    ]));
+    return out;
+  }
+
+  function tripFields() {
+    const r = inv.reply;
+    const range = { type: 'date', min: '2028-05-01', max: '2028-07-31' };
+    return [el('div', { class: 'group' }, [
+      el('div', { class: 'grid2' }, [labelled(input('arrival', r?.arrival, range), s.arrival), labelled(input('departure', r?.departure, range), s.departure)]),
+      labelled(input('staying', r?.staying, { maxlength: '120' }), s.staying),
+      check('needHelp', s.needHelp, r?.needHelp),
+      check('shuttle', s.shuttle, r?.shuttle),
+    ])];
+  }
+
+  function personField(part: EventKey, key: string, p: Omit<Person, 'id'>, kind?: Kind) {
+    const fallback = kind === 'child' ? s.childName : kind === 'plusOne' ? s.partnerName : '';
+    const legend = el('legend', {}, p.name ?? fallback);
+    const fs = el('fieldset', { class: 'person', 'data-key': key, 'data-child': p.isChild ? '1' : '0', ...(kind ? { 'data-kind': kind } : {}) }, [legend]);
+    if (kind) {
+      const name = input(`${key}.name`, p.name, { maxlength: '80', autocomplete: 'off' });
+      name.addEventListener('input', () => { legend.textContent = name.value || fallback; });
+      const fields = [labelled(name, fallback)];
+      if (kind === 'child') fields.push(labelled(input(`${key}.age`, p.age === null ? '' : String(p.age), { type: 'number', min: '0', max: '17', inputmode: 'numeric' }), `${s.childAge} (${s.optional})`));
+      fs.append(el('div', { class: 'grid2' }, fields));
+    }
+    const v = p.attends[part];
+    const answer = yesNo(`${key}.${part}`, [['yes', s.yes], ['no', s.no]], v === undefined ? '' : v ? 'yes' : 'no', `${s.attends}: ${p.name ?? fallback}`);
+    fs.append(answer);
+    if (part === 'wedding') {
+      const menu = el('select', { name: `${key}.menu` }, MENUS.map(([val, label]) => el('option', { value: val, ...((p.menu ?? (p.isChild ? 'kids' : 'standard')) === val ? { selected: '' } : {}) }, label)));
+      const food = el('div', { class: 'grid2', ...(v ? {} : { hidden: '' }) }, [labelled(menu, s.menu), labelled(input(`${key}.diet`, p.diet, { maxlength: '200' }), s.diet)]);
+      answer.addEventListener('change', (ev) => { food.hidden = (ev.target as HTMLInputElement).value !== 'yes'; }); // only who comes, eats
+      fs.append(food);
     }
     return fs;
   }
 
-  function collect() {
+  function childField(part: EventKey, key: string, p: Omit<Person, 'id'>, removed: number[]) {
+    const fs = personField(part, key, p, 'child');
+    const remove = el('button', { type: 'button', class: 'link' }, s.remove);
+    remove.addEventListener('click', () => {
+      const add = fs.parentElement?.nextElementSibling as HTMLElement | null;
+      drop(fs, removed); fs.remove(); add?.focus(); // keep keyboard focus in the form
+    });
+    fs.append(remove);
+    return fs;
+  }
+  const drop = (fs: HTMLElement, removed: number[]) => { if (fs.dataset.key?.startsWith('p')) removed.push(Number(fs.dataset.key.slice(1))); };
+
+  function collect(form: HTMLFormElement, removed: number[]) {
     const people: Record<string, Record<string, string>> = {};
     const added: Record<string, string>[] = [];
-    for (const fs of replyForm.querySelectorAll<HTMLElement>('fieldset.person')) {
+    const rows: Row[] = [];
+    for (const fs of form.querySelectorAll<HTMLElement>('fieldset.person')) {
       const key = fs.dataset.key ?? '';
-      const values: Record<string, string> = {};
-      fs.querySelectorAll<HTMLInputElement>('[name]').forEach((node) => {
-        if ((node.type === 'radio' || node.type === 'checkbox') && !node.checked) return;
-        values[node.name.slice(key.length + 1)] = node.value;
-      });
-      if (key.startsWith('p')) people[key.slice(1)] = values;
-      else added.push({ ...values, kind: fs.dataset.kind ?? '' });
+      const v: Record<string, string> = {};
+      fs.querySelectorAll<HTMLInputElement>('[name]').forEach((n) => { if (n.type !== 'radio' || n.checked) v[n.name.slice(key.length + 1)] = n.value; });
+      if (key.startsWith('p')) people[key.slice(1)] = v;
+      else added.push({ ...v, kind: fs.dataset.kind ?? '' });
+      const said = v.wedding ?? v.welcome ?? v.lunch;
+      rows.push({ name: v.name ?? inv.people.find((p) => `p${p.id}` === key)?.name ?? '', isChild: fs.dataset.child === '1', age: v.age ?? '', attends: said ? said === 'yes' : undefined, menu: v.menu ?? '', diet: v.diet ?? '' });
     }
-    const data = new FormData(replyForm);
-    const reply: Record<string, string | boolean> = {};
-    for (const [k, v] of data.entries()) if (!k.includes('.') && k !== 'partnerChoice' && k !== 'code') reply[k] = String(v);
-    for (const box of ['needHelp', 'shuttle', 'consent']) reply[box] = data.has(box);
-    return { people, added, removed: [...removed], reply };
+    const data = new FormData(form);
+    const text = (k: string) => String(data.get(k) ?? '').trim();
+    const reply = { arrival: text('arrival'), departure: text('departure'), staying: text('staying'), contact: text('contact'), song: text('song'), message: text('message'),
+      needHelp: data.has('needHelp'), shuttle: data.has('shuttle'), consent: data.has('consent') };
+    return { rows, reply, payload: { people, added, removed, reply } };
   }
 
-  function fill(reply: Record<string, string | boolean | null>) {
-    for (const [k, v] of Object.entries(reply)) {
-      const input = replyForm.elements.namedItem(k) as HTMLInputElement | null;
-      if (!input || v == null) continue;
-      if (input.type === 'checkbox') input.checked = Boolean(v);
-      else input.value = String(v);
+  // ---------- read-only summary, for the review step and for parts already sent ----------
+  const savedRows = (part: Part): Row[] => (part === 'trip' ? [] : inv.people.map((p) => ({
+    name: p.name ?? '', isChild: p.isChild, age: p.age === null ? '' : String(p.age), attends: p.attends[part], menu: p.menu ?? '', diet: p.diet ?? '' })));
+
+  function summary(part: Part, rows: Row[], reply: Partial<Reply> | null) {
+    const lines: [string, string[]][] = [];
+    if (part === 'trip') {
+      const dates = [reply?.arrival, reply?.departure].map((d) => (d ? dmy(d) : '?'));
+      if (reply?.arrival || reply?.departure) lines.push([`${s.arrival}, ${s.departure}`, [dates.join(' – ')]]);
+      if (reply?.staying) lines.push([s.staying, [reply.staying]]);
+      const extras = [reply?.needHelp ? s.needHelp : '', reply?.shuttle ? s.shuttle : ''].filter(Boolean);
+      if (extras.length || !lines.length) lines.push([s.trip, extras.length ? extras : ['?']]);
+    } else {
+      const describe = (r: Row) => [r.age ? `${r.name} (${r.age})` : r.name, ...(part === 'wedding' && r.attends ? [MENUS.find(([k]) => k === r.menu)?.[1] ?? '', r.diet] : [])].filter(Boolean).join(', ');
+      const yes = rows.filter((r) => r.attends === true), no = rows.filter((r) => r.attends === false);
+      lines.push([s.coming, yes.length ? yes.map(describe) : [s.nobody]]);
+      if (no.length) lines.push([s.notComing, no.map(describe)]);
+      if (part === 'wedding') for (const [label, v] of [[s.contact, reply?.contact], [s.song, reply?.song], [s.message, reply?.message]]) if (v) lines.push([label, [v]]);
     }
+    return el('dl', { class: 'summary' }, lines.flatMap(([k, vs]) => [el('dt', {}, k), ...vs.map((v) => el('dd', {}, v))]));
   }
 
-  loadInvitation(); // already signed in from a previous visit?
+  load(); // already signed in from the personal QR code?
 }
 
 function post(url: string, body: unknown) {
   return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     .catch(() => new Response(null, { status: 503 }));
 }
-
-function el(tag: string, attrs: Record<string, string> = {}, text?: string) {
+function el(tag: string, attrs: Record<string, string> = {}, children?: string | (Node | string)[]) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-  if (text !== undefined) node.textContent = text;
+  if (typeof children === 'string') node.textContent = children;
+  else if (children) node.append(...children);
   return node;
 }
-
-function labelled(control: HTMLElement, text: string, cls?: string) {
-  const label = el('label', cls ? { class: cls } : {});
-  if (cls === 'check') label.append(control, document.createTextNode(` ${text}`));
-  else label.append(document.createTextNode(text), control);
-  return label;
+function input(name: string, value?: string | null, attrs: Record<string, string> = {}) {
+  const node = el('input', { name, ...attrs }) as HTMLInputElement;
+  node.value = value ?? '';
+  return node;
+}
+function textarea(name: string, value?: string | null) {
+  const node = el('textarea', { name, maxlength: '1000', rows: '3' }) as HTMLTextAreaElement;
+  node.value = value ?? '';
+  return node;
+}
+const labelled = (control: HTMLElement, text: string) => el('label', {}, [text, control]);
+function check(name: string, text: string, on?: boolean) {
+  const box = el('input', { type: 'checkbox', name }) as HTMLInputElement;
+  box.checked = Boolean(on);
+  return el('label', { class: 'check' }, [box, el('span', {}, text)]);
+}
+function yesNo(name: string, options: [string, string][], value: string, label?: string) {
+  return el('div', { class: 'choice', role: 'radiogroup', ...(label ? { 'aria-label': label } : {}) }, options.map(([v, text]) => {
+    const radio = el('input', { type: 'radio', name, value: v }) as HTMLInputElement;
+    radio.checked = v === value;
+    return el('label', { class: 'pill' }, [radio, el('span', {}, text)]);
+  }));
 }

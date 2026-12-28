@@ -4,6 +4,7 @@ import { cardFileName, renderCard, toPng } from './card-image';
 import { guestFileName, guestWorkbook } from './guest-xlsx';
 
 type EventKey = 'welcome' | 'wedding' | 'lunch';
+type Part = EventKey | 'trip';
 type Lang = 'en' | 'es' | 'ro' | 'de';
 interface Person {
   id: number; name: string | null; isChild: boolean; age: number | null; isPlusOne: boolean; addedByGuest: boolean;
@@ -11,14 +12,16 @@ interface Person {
 }
 interface Household {
   id: number; name: string; lang: Lang; side: string | null; group: string | null; intro: string | null; notes: string | null;
-  plusOne: boolean; events: Record<EventKey, boolean>; link: string; code: string; qrLink: string; shortLink: string;
+  plusOne: boolean; events: Record<EventKey, boolean>; link: string;
+  parts: { part: Part; sentAt: string; mailed: boolean }[];
   people: Person[];
   reply: null | { updatedAt: string; changes: number; arrival: string | null; departure: string | null; staying: string | null;
     needHelp: boolean; shuttle: boolean; contact: string | null; song: string | null; message: string | null };
 }
-interface CardText { for: string; scan: string; code: string; orOpen: string; city: string; date: string }
+interface CardText { for: string; site: string; reply: string; city: string; date: string }
 
 const EVENTS: [EventKey, string, string][] = [['welcome', 'Fri', 'Friday welcome'], ['wedding', 'Sat', 'Wedding'], ['lunch', 'Sun', 'Sunday lunch']];
+const PARTS: [Part, string][] = [['wedding', 'Wedding'], ['welcome', 'Friday'], ['lunch', 'Sunday'], ['trip', 'Trip']];
 const MENU: Record<string, string> = { standard: 'Standard', vegetarian: 'Vegetarian', vegan: 'Vegan', kids: 'Kids' };
 const ERRORS: Record<string, string> = {
   name: 'Write the name the guests see.', lang: 'Choose a language.', events: 'Tick at least one event.',
@@ -37,6 +40,8 @@ function init(root: HTMLElement) {
   const form = $<HTMLFormElement>('editor-form');
   const cardDialog = $<HTMLDialogElement>('card-dialog');
   let households: Household[] = [];
+  let origin = '';
+  let mailOn = false;
   let editing: Household | null = null;
   let cardFor: Household | null = null;
 
@@ -45,11 +50,16 @@ function init(root: HTMLElement) {
   async function load() {
     const res = await fetch('/api/admin/households', { credentials: 'same-origin' }).catch(() => null);
     if (!res?.ok) { say(res?.status === 401 ? ERRORS.auth : 'Could not load the list.'); return; }
-    const data = (await res.json()) as { households: Household[]; origin: string; originConfigured: boolean };
+    const data = (await res.json()) as { households: Household[]; origin: string; originConfigured: boolean; mailConfigured: boolean };
+    origin = data.origin;
+    mailOn = data.mailConfigured;
     households = data.households;
     const warn = $('origin-warning');
-    warn.hidden = data.originConfigured;
-    warn.textContent = `Links and QR codes point to ${data.origin}. Set PUBLIC_ORIGIN to the final domain before printing or sending any invitation.`;
+    warn.hidden = data.originConfigured && data.mailConfigured;
+    warn.textContent = [
+      data.originConfigured ? '' : `Links and QR codes point to ${data.origin}. Set PUBLIC_ORIGIN to the final domain before printing or sending any invitation.`,
+      data.mailConfigured ? '' : 'Email is not set up yet: replies are saved, but no email is sent.',
+    ].filter(Boolean).join(' ');
     renderSummary();
     renderRows();
   }
@@ -84,13 +94,15 @@ function init(root: HTMLElement) {
   }
 
   function row(h: Household) {
-    const when = h.reply ? `Replied ${h.reply.updatedAt.slice(0, 10).split('-').reverse().join('.')}` : 'No reply yet';
-    const copy = button('Copy link', async () => { await copyText(h.qrLink); say(`Link for ${h.name} copied: it opens everything, code included.`); });
+    const sent = PARTS.filter(([k]) => h.parts.some((p) => p.part === k)).map(([, label]) => label);
+    const waiting = PARTS.filter(([k]) => (k === 'trip' || h.events[k]) && !h.parts.some((p) => p.part === k)).map(([, label]) => label);
+    const when = [sent.length ? `Sent: ${sent.join(', ')}.` : '', waiting.length ? `Waiting: ${waiting.join(', ')}.` : ''].filter(Boolean).join(' ');
+    const copy = button('Copy link', async () => { await copyText(h.link); say(`Confirmation link for ${h.name} copied.`); });
     const card = button('Card', () => openCard(h));
     const edit = button('Edit', () => openEditor(h));
     return el('tr', {}, [
       el('td', { class: 'who' }, [el('strong', {}, h.name), el('span', {}, `${h.lang.toUpperCase()} · ${EVENTS.filter(([k]) => h.events[k]).map(([, short]) => short).join(' · ')}${h.plusOne ? ' · +1' : ''}`)]),
-      el('td', {}, [el('ul', { class: 'people-status' }, h.people.map(personStatus)), el('span', { class: h.reply ? 'replied' : 'pending' }, when)]),
+      el('td', {}, [el('ul', { class: 'people-status' }, h.people.map(personStatus)), el('span', { class: waiting.length ? 'pending' : 'replied' }, when)]),
       el('td', {}, [el('div', { class: 'acts' }, [copy, card, edit])]),
     ]);
   }
@@ -163,7 +175,17 @@ function init(root: HTMLElement) {
     if (r.song) rows.push(['Song', r.song]);
     if (r.message) rows.push(['Message', r.message]);
     rows.push(['Last change', `${r.updatedAt} (${r.changes}×)`]);
-    $('reply-body').replaceChildren(el('dl', {}, rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])));
+    const reopen = PARTS.filter(([k]) => h.parts.some((p) => p.part === k)).map(([k, label]) => button(`Reopen ${label}`, async () => {
+      if (!confirm(`Let “${h.name}” send “${label}” again?\n\nTheir answers stay filled in. They use the same QR code or link.`)) return;
+      const res = await send(`/api/admin/reopen/${h.id}`, 'POST', { part: k });
+      if (!res.ok) return say('Could not reopen it.');
+      editor.close();
+      await load();
+      say(`${label} is open again for ${h.name}.`);
+    }));
+    const unsent = mailOn ? PARTS.filter(([k]) => h.parts.some((p) => p.part === k && !p.mailed)).map(([, label]) => label) : [];
+    if (unsent.length) rows.push(['Email', `not sent for ${unsent.join(', ')}`]);
+    $('reply-body').replaceChildren(el('dl', {}, rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])), el('div', { class: 'reopen' }, reopen));
   }
 
   function collect() {
@@ -197,7 +219,7 @@ function init(root: HTMLElement) {
     await load();
     const fresh = created === null ? null : households.find((h) => h.id === created);
     if (fresh) openCard(fresh);
-    say(fresh ? 'Invitation created: link, code and card are ready to send.' : 'Saved.');
+    say(fresh ? 'Invitation created: link and card are ready to send.' : 'Saved.');
   });
 
   form.addEventListener('change', (ev) => {
@@ -212,12 +234,12 @@ function init(root: HTMLElement) {
   $('cancel').addEventListener('click', () => editor.close());
 
   $('new-link').addEventListener('click', async () => {
-    if (!editing || !confirm(`New link and code for “${editing.name}”?\n\nThe old link, QR and code stop working. Only do this if they were shared by mistake or the card is reprinted.`)) return;
+    if (!editing || !confirm(`New link for “${editing.name}”?\n\nThe old link and QR stop working. Only do this if they were shared by mistake or the card is reprinted.`)) return;
     const res = await send(`/api/admin/new-link/${editing.id}`, 'POST');
     if (!res.ok) return say('Could not change the link.');
     editor.close();
     await load();
-    say('New link and code ready. Print a new card.');
+    say('New link ready. Print a new card.');
   });
 
   $('delete').addEventListener('click', async () => {
@@ -236,17 +258,17 @@ function init(root: HTMLElement) {
     cardFor = h;
     cardBlob = null;
     $('card-title').textContent = h.name;
-    $<HTMLInputElement>('card-link').value = h.qrLink;
-    $<HTMLInputElement>('card-code').value = h.code;
+    $<HTMLInputElement>('card-link').value = h.link;
+    $<HTMLInputElement>('card-site').value = `${origin}/`;
     $<HTMLImageElement>('card-image').removeAttribute('src');
     cardDialog.showModal();
     const t = cards[h.lang] ?? cards.en;
-    const canvas = await renderCard({ name: h.name, code: h.code, qrLink: h.qrLink, shortLink: h.shortLink, text: t });
+    const canvas = await renderCard({ name: h.name, siteLink: `${origin}/`, replyLink: h.link, text: t });
     if (cardFor !== h) return;
     cardBlob = await toPng(canvas);
     cardUrl = canvas.toDataURL('image/png'); // data: URL: the page CSP allows data: images, not blob:
     $<HTMLImageElement>('card-image').src = cardUrl;
-    $<HTMLImageElement>('card-image').alt = `Invitation card for ${h.name} with QR code ${h.code}`;
+    $<HTMLImageElement>('card-image').alt = `Invitation card for ${h.name} with two QR codes`;
   }
   const cardFile = () => (cardBlob && cardFor ? new File([cardBlob], cardFileName(cardFor.name), { type: 'image/png' }) : null);
   function download() {
@@ -260,17 +282,17 @@ function init(root: HTMLElement) {
   $('card-share').addEventListener('click', async () => {
     const f = cardFile();
     if (!f || !cardFor) return;
-    const data = { files: [f], text: cardFor.qrLink };
+    const data = { files: [f], text: cardFor.link };
     if (navigator.canShare?.(data)) {
       try { await navigator.share(data); } catch { /* closed the share sheet */ }
     } else {
       download();
-      await copyText(cardFor.qrLink);
+      await copyText(cardFor.link);
       say('This browser cannot share files: the image was saved and the link copied. Attach both in WhatsApp.');
     }
   });
-  $('card-copy-link').addEventListener('click', async () => { if (cardFor) { await copyText(cardFor.qrLink); say('Link copied (code included).'); } });
-  $('card-copy-code').addEventListener('click', async () => { if (cardFor) { await copyText(cardFor.code); say('Code copied.'); } });
+  $('card-copy-link').addEventListener('click', async () => { if (cardFor) { await copyText(cardFor.link); say('Confirmation link copied.'); } });
+  $('card-copy-site').addEventListener('click', async () => { await copyText(`${origin}/`); say('Website link copied.'); });
   // Print from a plain element outside the modal dialog (the dialog's top layer does not print reliably).
   $('print').addEventListener('click', () => {
     if (!cardUrl) return;

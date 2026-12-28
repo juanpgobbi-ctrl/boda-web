@@ -31,6 +31,9 @@ preloaded. Built: `/i/<token>`, derived code, view/edit session, admin page, pri
   menu per person. Card design still to be done (layout in `src/scripts/card-image.ts`).
 - We see every addition in the admin list (marked ✚).
 
+> 25.12.2026: sections 2, 4 and 6 changed. No codes any more; two QR codes; the reply is sent in parts, each one once,
+> and we reopen them; every part is emailed to us (built, needs the Brevo account and the mail address). See README.
+
 ## 4. Email to us on each reply + list of confirmed guests · 🟡
 - On every saved reply, the API sends Juan and Andreea a short email: household, who comes to what,
   changes since the last reply.

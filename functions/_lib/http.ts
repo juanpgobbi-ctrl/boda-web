@@ -11,11 +11,14 @@ export interface Env {
   ACCESS_AUD?: string;      // Access application audience tag
   ADMIN_EMAILS?: string;    // comma-separated emails allowed in the admin area
   ADMIN_DEV?: string;       // "true" only in .dev.vars: admin without Access, and only on localhost
-  RSVP_DEADLINE?: string;   // "2028-04-15": coming yes/no, menus, +1, children
-  EXTRAS_DEADLINE?: string; // "2028-05-25": welcome, lunch, shuttle, travel dates
+  RSVP_DEADLINE?: string;   // "2028-04-15": the wedding part
+  EXTRAS_DEADLINE?: string; // "2028-05-25": welcome, lunch and trip parts
   GIFT_HOLDER?: string;     // gated gift details, set as secrets
   GIFT_IBAN?: string;
   GIFT_BIC?: string;
+  BREVO_API_KEY?: string;   // email service; without it replies are saved but no email goes out
+  MAIL_FROM?: string;       // sender address verified in Brevo
+  MAIL_TO?: string;         // comma-separated: where every reply is sent
   EVENT_DETAILS?: string;   // JSON with exact addresses, served only to guests
 }
 

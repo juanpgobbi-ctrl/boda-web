@@ -1,12 +1,14 @@
 // Server-side validation of an RSVP submission. Pure function: easy to test, no DB access.
 // Rules: people we invited are fixed; a guest can add one +1 (only if allowed) and any number of
-// children. No other adults can be added. Two deadlines: after the first, only the
-// extras (Friday welcome, Sunday lunch, travel, shuttle) can still change.
+// children. No other adults can be added. The reply is sent in parts (wedding, welcome, lunch, trip), each one
+// once; people are only added or removed in the wedding part.
 export type EventKey = 'welcome' | 'wedding' | 'lunch';
 export type Phase = 'open' | 'extras' | 'closed';
 export const MENUS = ['standard', 'vegetarian', 'vegan', 'kids'] as const;
 export const MAX_CHILDREN = 30; // "unlimited" in practice; only stops a scripted flood
-export const EXTRA_EVENTS: EventKey[] = ['welcome', 'lunch'];
+export const PARTS = ['wedding', 'welcome', 'lunch', 'trip'] as const;
+export type Part = (typeof PARTS)[number];
+export const isPart = (v: unknown): v is Part => PARTS.includes(v as Part);
 
 export interface HouseholdRow {
   plus_one_allowed: number;
@@ -23,7 +25,7 @@ export interface CleanReply {
   needHelp: 0 | 1; shuttle: 0 | 1; contact: string | null; song: string | null; message: string | null;
 }
 export type Result =
-  | { ok: true; phase: Phase; people: CleanPerson[]; added: NewPerson[]; removed: number[]; reply: CleanReply }
+  | { ok: true; part: Part; people: CleanPerson[]; added: NewPerson[]; removed: number[]; reply: CleanReply }
   | { ok: false; error: string };
 
 type Raw = Record<string, unknown>;
@@ -43,15 +45,24 @@ const childAge = (v: unknown): number | null => {
   return Number.isInteger(n) && n >= 0 && n <= 17 ? n : null;
 };
 
-export function invitedEvents(h: HouseholdRow): EventKey[] {
-  return (['welcome', 'wedding', 'lunch'] as const).filter((e) => h[`inv_${e}`] === 1);
-}
-
 /** Dates as "YYYY-MM-DD"; both deadlines are inclusive. */
 export function phaseFor(today: string, rsvpDeadline: string, extrasDeadline: string): Phase {
   if (today <= rsvpDeadline) return 'open';
   if (today <= extrasDeadline) return 'extras';
   return 'closed';
+}
+
+/** The parts this invitation has: its events, and the trip. */
+export const invitedParts = (h: HouseholdRow): Part[] => [
+  ...PARTS.filter((p) => p !== 'trip' && h[`inv_${p}`] === 1), 'trip',
+];
+
+/** Whether a part can be sent now. The wedding goes first; the rest wait for it. */
+export function partState(part: Part, h: HouseholdRow, sent: Part[], reopened: Part[], phase: Phase): 'sent' | 'open' | 'later' | 'closed' {
+  if (sent.includes(part)) return 'sent';
+  if (part !== 'wedding' && h.inv_wedding === 1 && !sent.includes('wedding')) return 'later';
+  if (reopened.includes(part)) return 'open';
+  return phase === 'open' || (phase === 'extras' && part !== 'wedding') ? 'open' : 'closed';
 }
 
 function answer(p: Raw, events: EventKey[], isChild: boolean): Answer {
@@ -74,20 +85,21 @@ function readAdded(added: unknown[], events: EventKey[]): NewPerson[] | 'name' {
   return out;
 }
 
-export function validateReply(body: unknown, h: HouseholdRow, rows: PersonRow[], phase: Phase): Result {
-  if (phase === 'closed') return { ok: false, error: 'closed' };
+export function validateReply(body: unknown, h: HouseholdRow, rows: PersonRow[], part: Part): Result {
   if (!body || typeof body !== 'object') return { ok: false, error: 'invalid' };
   const { people = {}, added = [], removed = [], reply } = body as { people?: unknown; added?: unknown; removed?: unknown; reply?: Raw };
   if (!people || typeof people !== 'object' || !Array.isArray(added) || !Array.isArray(removed) || !reply || typeof reply !== 'object') {
     return { ok: false, error: 'invalid' };
   }
-  if (reply.consent !== true) return { ok: false, error: 'consent' };
+  if (!invitedParts(h).includes(part)) return { ok: false, error: 'invalid' };
+  if (part !== 'wedding' && (added.length || removed.length)) return { ok: false, error: 'invalid' };
+  // Consent goes with the first part, the wedding (or with any part if they are not invited to it).
+  if ((part === 'wedding' || h.inv_wedding !== 1) && reply.consent !== true) return { ok: false, error: 'consent' };
 
-  const events = invitedEvents(h);
+  const events: EventKey[] = part === 'trip' ? [] : [part];
   const known = new Map(rows.map((r) => [String(r.id), r]));
   const answers = people as Record<string, Raw>;
   for (const id of Object.keys(answers)) if (!known.has(id)) return { ok: false, error: 'invalid' };
-  if (phase === 'extras' && (added.length || removed.length)) return { ok: false, error: 'locked' };
 
   // Only people the guest added themselves can be removed.
   const removedIds: number[] = [];
@@ -108,6 +120,9 @@ export function validateReply(body: unknown, h: HouseholdRow, rows: PersonRow[],
   const newPeople = readAdded(added, events);
   if (typeof newPeople === 'string') return { ok: false, error: newPeople };
 
+  // A part can only be sent once, so everyone needs a yes or a no.
+  if (events.some((e) => [...clean, ...newPeople].some((p) => p.attends[e] === null))) return { ok: false, error: 'answer' };
+
   const guestRows = kept.filter((r) => r.added_by_guest === 1);
   const plusOnes = guestRows.filter((r) => r.is_plus_one === 1).length + newPeople.filter((p) => p.kind === 'plusOne').length;
   const children = guestRows.filter((r) => r.is_child === 1).length + newPeople.filter((p) => p.kind === 'child').length;
@@ -120,7 +135,7 @@ export function validateReply(body: unknown, h: HouseholdRow, rows: PersonRow[],
 
   return {
     ok: true,
-    phase,
+    part,
     people: clean,
     added: newPeople,
     removed: removedIds,

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
 import { dict, langPaths, type Locale } from '../../i18n';
 
 export const getStaticPaths = langPaths;
@@ -8,126 +9,74 @@ const t = dict(lang);
 const strings = { ...t.rsvp, events: { welcome: t.board.welcome, wedding: t.board.wedding, lunch: t.board.lunch } };
 ---
 <Base lang={lang} slug="rsvp" title={t.rsvp.title}>
-  <header class="page-head wrap">
-    <h1>{t.rsvp.title}</h1>
-    <p>{t.rsvp.intro}</p>
-  </header>
-
-  <div class="wrap" id="rsvp" data-lang={lang} data-strings={JSON.stringify(strings)}>
-    <div class="ticket" id="no-link">
-      <div class="stub">
-        <span class="stub-label">{t.rsvp.ticket}</span>
-        <span class="stub-route">BER · EZE · OTP → TSR</span>
-      </div>
-      <div class="ticket-body">
-        <p id="bad-link" class="error" role="alert" hidden>{t.rsvp.badLink}</p>
-        <p>{t.rsvp.noLink}</p>
-      </div>
+  <PageHead title={t.rsvp.title} intro={t.rsvp.intro} />
+  <div class="wrap" id="rsvp" data-strings={JSON.stringify(strings)}>
+    <div id="no-link" class="no-link">
+      <p id="bad-link" class="error" role="alert" hidden>{t.rsvp.badLink}</p>
+      <p>{t.rsvp.noLink}</p>
     </div>
-
-    <form id="reply-form" class="reply" hidden novalidate>
-      <h2 id="hello"></h2>
+    <div id="reply" class="reply" hidden>
+      <p id="hello" class="hello"></p>
       <p id="personal-intro" class="personal-intro" hidden></p>
-      <p id="invited" class="muted"></p>
-      <p id="phase-note" class="phase-note" role="status" hidden></p>
-      <div id="people"></div>
-
-      <fieldset id="partner" class="extra" hidden>
-        <legend>{t.rsvp.partnerTitle}</legend>
-        <div class="choice">
-          <label class="check"><input type="radio" name="partnerChoice" value="alone" /> {t.rsvp.alone}</label>
-          <label class="check"><input type="radio" name="partnerChoice" value="with" /> {t.rsvp.withPartner}</label>
-        </div>
-        <div id="partner-person"></div>
-      </fieldset>
-
-      <fieldset id="children" class="extra" hidden>
-        <legend>{t.rsvp.childrenTitle}</legend>
-        <div id="children-list"></div>
-        <p><button class="btn" type="button" id="add-child">+ {t.rsvp.addChild}</button></p>
-      </fieldset>
-
-      <fieldset>
-        <legend>{t.rsvp.trip}</legend>
-        <div class="grid2">
-          <label>{t.rsvp.arrival}<input type="date" name="arrival" min="2028-05-01" max="2028-07-31" /></label>
-          <label>{t.rsvp.departure}<input type="date" name="departure" min="2028-05-01" max="2028-07-31" /></label>
-        </div>
-        <label>{t.rsvp.staying}<input name="staying" maxlength="120" /></label>
-        <label class="check"><input type="checkbox" name="needHelp" /> {t.rsvp.needHelp}</label>
-        <label class="check"><input type="checkbox" name="shuttle" /> {t.rsvp.shuttle}</label>
-      </fieldset>
-
-      <fieldset>
-        <label>{t.rsvp.contact}<input name="contact" maxlength="120" autocomplete="email" /></label>
-        <label>{t.rsvp.song}<input name="song" maxlength="120" /></label>
-        <label>{t.rsvp.message}<textarea name="message" maxlength="1000" rows="4"></textarea></label>
-      </fieldset>
-
-      <label class="check consent"><input type="checkbox" name="consent" required /> {t.rsvp.consent}</label>
-      <div id="code-box" class="code-box" hidden>
-        <label for="code">{t.rsvp.codeLabel}</label>
-        <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false"
-               maxlength="9" placeholder="K7M-Q4P" aria-describedby="code-hint" />
-        <p id="code-hint" class="muted hint">{t.rsvp.codeHint}</p>
-      </div>
-      <p id="reply-error" class="error" role="alert" hidden></p>
-      <p id="reply-ok" class="ok" role="status" hidden>{t.rsvp.saved}</p>
-      <p class="actions">
-        <button class="btn btn--primary" type="submit">{t.rsvp.save}</button>
-        <button class="btn" type="button" id="sign-out">{t.rsvp.signOut}</button>
-      </p>
-      <p id="deadlines" class="muted tnum"></p>
-    </form>
+      <ol id="parts" class="parts"></ol>
+      <button class="link" type="button" id="sign-out">{t.rsvp.signOut}</button>
+    </div>
   </div>
   <script src="../../scripts/rsvp.ts"></script>
 </Base>
 
 <style is:global>
-  #rsvp .ticket { display: grid; grid-template-columns: 9rem 1fr; max-width: 40rem; background: var(--surface); position: relative;
-    --notch: radial-gradient(circle at 9rem 0, transparent 12px, #000 12.5px) top / 100% 51% no-repeat,
-             radial-gradient(circle at 9rem 100%, transparent 12px, #000 12.5px) bottom / 100% 51% no-repeat;
-    mask: var(--notch); -webkit-mask: var(--notch); }
-  #rsvp .stub { background: var(--ink); color: var(--board-ink); padding: var(--s-5) var(--s-4); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); border-right: 2px dashed var(--bg); }
-  #rsvp .stub-label { font-family: var(--font-display); font-size: var(--step-2); color: var(--paper); }
-  #rsvp .stub-route { font-weight: 600; font-size: var(--step-0); letter-spacing: 0.05em; writing-mode: vertical-rl; transform: rotate(180deg); align-self: flex-start; }
-  #rsvp .ticket-body { padding: var(--s-6) var(--s-5); display: grid; gap: var(--s-3); }
-  #rsvp label { font-weight: 600; display: grid; gap: var(--s-1); }
-  #rsvp input:not([type='checkbox']):not([type='radio']), #rsvp textarea {
+  #rsvp { max-width: 38rem; }
+  #rsvp .no-link { text-align: center; border-top: 1px solid var(--line); padding-top: var(--s-7); display: grid; gap: var(--s-4); hyphens: manual; }
+  #rsvp .hello { font-family: var(--font-text); font-size: var(--step-2); font-weight: 600; line-height: 1.3; text-align: center; }
+  #rsvp .personal-intro { white-space: pre-line; text-align: center; margin-top: var(--s-5); }
+  #rsvp .parts { list-style: none; margin: var(--s-8) 0; padding: 0; }
+  #rsvp .part { border-top: 1px solid var(--line); }
+  #rsvp .part:last-child { border-bottom: 1px solid var(--line); }
+
+  /* A part: title and status on one row; it opens in place */
+  #rsvp .p-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-1) var(--s-5); padding-block: var(--s-5); list-style: none; }
+  #rsvp summary { cursor: pointer; }
+  #rsvp summary::-webkit-details-marker { display: none; }
+  #rsvp .p-title { font: 400 var(--step-3) / 1.15 var(--font-display); letter-spacing: -0.015em; color: var(--blue); }
+  #rsvp summary .p-title { text-decoration: underline 1.5px var(--olive); text-underline-offset: 0.22em; }
+  #rsvp .p-status { color: var(--muted); font-size: 0.9375rem; }
+  #rsvp .is-off .p-title { color: var(--muted); }
+  #rsvp .is-sent .p-status { color: var(--ok); font-weight: 600; }
+  #rsvp .p-body { padding-block: var(--s-4) var(--s-8); display: grid; gap: var(--s-6); }
+
+  #rsvp .fields, #rsvp .group, #rsvp .person, #rsvp .step, #rsvp .kids { display: grid; gap: var(--s-5); }
+  #rsvp .fields, #rsvp .step { gap: var(--s-7); }
+  #rsvp .step > * { justify-self: start; }
+  #rsvp .step > .fields, #rsvp .step > .summary { justify-self: stretch; }
+  #rsvp fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  #rsvp legend { font-weight: 600; font-size: var(--step-2); padding: 0 0 var(--s-3); }
+  #rsvp .group > .btn { justify-self: start; }
+  #rsvp .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: end; }
+  #rsvp label { display: grid; gap: var(--s-2); }
+  #rsvp input:not([type='checkbox']):not([type='radio']), #rsvp textarea, #rsvp select {
     font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: var(--paper);
-    border: 1.5px solid var(--field-line); border-radius: var(--radius); padding: var(--s-3); width: 100%; }
-  #rsvp input:hover, #rsvp textarea:hover { border-color: var(--ink); }
-  #rsvp #code { font-size: var(--step-3); letter-spacing: 0.18em; text-transform: uppercase; padding: var(--s-2) var(--s-3); font-variant-numeric: tabular-nums; }
-  #rsvp input[aria-invalid='true'] { border-color: var(--accent); }
-  #rsvp .hint { font-size: var(--step-0); font-weight: 400; }
-  #rsvp .error { color: var(--accent); font-weight: 600; }
-  #rsvp .ok { color: var(--ok); font-weight: 600; }
-  #rsvp .reply { max-width: 40rem; display: grid; gap: var(--s-5); }
-  #rsvp fieldset { border: 0; border-top: 1px solid var(--line); padding: var(--s-5) 0 0; margin: 0; display: grid; gap: var(--s-4); }
-  #rsvp legend { font-family: var(--font-display); font-size: var(--step-2); padding: 0 0 var(--s-3); }
-  #rsvp .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
-  #rsvp .check { display: flex; gap: var(--s-3); align-items: flex-start; font-weight: 400; }
-  #rsvp .check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+    border: 1px solid var(--field-line); border-radius: var(--radius); padding: var(--s-3); width: 100%; min-height: 50px; }
+  #rsvp input:hover, #rsvp textarea:hover, #rsvp select:hover { border-color: var(--ink); }
+
+  #rsvp .choice { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  #rsvp .pill { position: relative; cursor: pointer; }
+  #rsvp .pill input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  #rsvp .pill span { display: grid; place-items: center; min-width: 5.5rem; min-height: 48px; padding-inline: var(--s-5); border: 1px solid var(--field-line); border-radius: var(--radius); background: var(--paper); }
+  #rsvp .pill :checked + span { background: var(--blue); border-color: var(--blue); color: var(--paper); }
+  #rsvp .pill :focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+  #rsvp .check { display: flex; gap: var(--s-3); align-items: flex-start; }
+  #rsvp .check input { width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--blue); flex: none; }
+
+  #rsvp .link { font: inherit; font-size: 0.9375rem; background: none; border: 0; padding: var(--s-3) 0; color: var(--muted); text-decoration: underline 1px; text-underline-offset: 0.3em; cursor: pointer; justify-self: start; }
+  #rsvp .reply > .link { display: block; margin-inline: auto; }
+  #rsvp h3 { font-size: var(--step-2); color: var(--blue); }
+  #rsvp h3:focus { outline: none; }
+  #rsvp .summary { margin: 0; display: grid; gap: var(--s-1); }
+  #rsvp .summary dt { color: var(--muted); font-size: 0.9375rem; }
+  #rsvp .summary dt:not(:first-child) { margin-top: var(--s-4); }
+  #rsvp .summary dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
   #rsvp .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
-  @media (max-width: 560px) {
-    #rsvp .ticket { grid-template-columns: 1fr; mask: none; -webkit-mask: none; }
-    #rsvp .stub { flex-direction: row; align-items: center; border-right: 0; border-bottom: 2px dashed var(--bg); }
-    #rsvp .stub-route { writing-mode: horizontal-tb; transform: none; }
-    #rsvp .grid2 { grid-template-columns: 1fr; }
-  }
-  #rsvp .attend { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--s-2) var(--s-5); padding-block: var(--s-3); border-bottom: 1px dotted var(--line); }
-  #rsvp .attend > span { font-weight: 600; }
-  #rsvp .attend .check { align-items: center; min-height: 44px; }
-  #rsvp .attend .check input { margin-top: 0; }
-  #rsvp select { font: 400 var(--step-1) / 1.4 var(--font-text); color: var(--ink); background: var(--paper); border: 1.5px solid var(--field-line); border-radius: var(--radius); padding: var(--s-3); width: 100%; }
-  #rsvp #people, #rsvp #children-list, #rsvp #partner-person { display: grid; gap: var(--s-5); }
-  #rsvp .choice { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
-  #rsvp .person { border-top: 1px solid var(--line); }
-  #rsvp .extra .person { background: var(--surface); padding: var(--s-4); border-top: 0; }
-  #rsvp .remove { justify-self: start; min-height: 40px; font-size: var(--step-0); }
-  #rsvp .phase-note { background: var(--ink); color: var(--paper); padding: var(--s-4) var(--s-5); font-weight: 600; }
-  #rsvp #people legend { font-size: var(--step-3); }
-  #rsvp .personal-intro { font-size: var(--step-1); white-space: pre-line; max-width: 60ch; }
-  #rsvp .code-box { display: grid; gap: var(--s-2); max-width: 22rem; background: var(--surface); padding: var(--s-4); }
-  #rsvp .ticket-body p { max-width: 46ch; }
+  #rsvp .error { color: var(--error); font-weight: 600; margin-top: var(--s-5); }
+  @media (max-width: 560px) { #rsvp .grid2 { grid-template-columns: 1fr; } }
 </style>

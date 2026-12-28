@@ -1,0 +1,9 @@
+---
+// Hand-drawn underline, the only ornament besides the photo frame.
+interface Props { name: 'underline'; class?: string }
+const { class: cls } = Astro.props;
+---
+<svg class:list={['doodle', cls]} viewBox="0 0 220 22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M75 11C100 9 121 12 145 9" />
+</svg>
+<style>.doodle { display: block; overflow: visible; height: auto; }</style>

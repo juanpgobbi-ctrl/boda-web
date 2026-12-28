@@ -9,7 +9,7 @@ export interface XPerson {
 }
 export interface XHousehold {
   name: string; lang: string; side: string | null; group: string | null; plusOne: boolean;
-  events: Record<Ev, boolean>; code: string; qrLink: string; people: XPerson[];
+  events: Record<Ev, boolean>; link: string; people: XPerson[];
   reply: null | { updatedAt: string; arrival: string | null; departure: string | null; staying: string | null;
     needHelp: boolean; shuttle: boolean; contact: string | null; song: string | null; message: string | null };
 }
@@ -18,7 +18,7 @@ const MENU: Record<string, string> = { standard: 'Standard', vegetarian: 'Vegeta
 const SIDE: Record<string, string> = { J: 'Juan', A: 'Andreea', both: 'Both' };
 const HEADER = ['Invitation', 'Type', 'Language', 'Side', 'Group', 'Person', 'Adult / child', 'Age', 'Partner (+1)',
   'Added by them', 'Friday welcome', 'Wedding', 'Sunday lunch', 'Menu', 'Dietary needs', 'Arrival', 'Departure',
-  'Staying at', 'Shuttle', 'Wants help with a place', 'Contact', 'Song', 'Message', 'Last reply', 'Code', 'Link'];
+  'Staying at', 'Shuttle', 'Wants help with a place', 'Contact', 'Song', 'Message', 'Last reply', 'Link'];
 const col = (title: string) => colName(HEADER.indexOf(title));
 
 const day = (iso: string | null) => {
@@ -38,7 +38,7 @@ function personRow(h: XHousehold, p: XPerson): Cell[] {
     p.attends.wedding === true && p.menu ? MENU[p.menu] ?? p.menu : null, p.diet,
     day(r?.arrival ?? null), day(r?.departure ?? null), r?.staying ?? null,
     r ? (r.shuttle ? 'Yes' : 'No') : null, r ? (r.needHelp ? 'Yes' : 'No') : null,
-    r?.contact ?? null, r?.song ?? null, r?.message ?? null, day(r?.updatedAt ?? null), h.code, h.qrLink,
+    r?.contact ?? null, r?.song ?? null, r?.message ?? null, day(r?.updatedAt ?? null), h.link,
   ];
 }
 
@@ -67,7 +67,7 @@ export function guestWorkbook(households: XHousehold[]): Uint8Array {
   ];
   const sheets: Sheet[] = [
     { name: 'Guests', header: HEADER, rows, filter: true,
-      widths: [26, 11, 9, 9, 10, 20, 12, 6, 11, 12, 13, 11, 12, 12, 22, 11, 11, 22, 9, 12, 24, 22, 30, 11, 10, 40] },
+      widths: [26, 11, 9, 9, 10, 20, 12, 6, 11, 12, 13, 11, 12, 12, 22, 11, 11, 22, 9, 12, 24, 22, 30, 11, 40] },
     { name: 'Summary', header: ['', 'Count'], rows: summary, widths: [28, 10] },
   ];
   return workbook(sheets);

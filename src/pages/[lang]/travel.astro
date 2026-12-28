@@ -1,47 +1,85 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { dict, langPaths, type Locale } from '../../i18n';
+import PageHead from '../../components/PageHead.astro';
+import Gated from '../../components/Gated.astro';
+import { dict, href, langPaths, type Locale } from '../../i18n';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
 const t = dict(lang);
 const tr = t.travel;
-const sections = [
-  [tr.airTitle, tr.air], [tr.trainTitle, tr.train], [tr.carTitle, tr.car],
-  [tr.localTitle, tr.local], [tr.entryTitle, tr.entry], [tr.moneyTitle, tr.money],
-];
-// Rough door-to-door figures, to be checked before publishing.
-const alternatives = [
-  { code: 'BEG', city: 'Beograd', km: '170 km' },
-  { code: 'BUD', city: 'Budapest', km: '310 km' },
-  { code: 'OTP', city: 'București', km: '560 km' },
+const buses = [
+  ['budapest', '2 h 55 min', 18.88],
+  ['budapest-airport', '4 h 20 min', 19.88],
+  ['belgrade', '3 h', 16.88],
+  ['bucharest', '8 h 30 min', 21.38],
+] as const;
+const euro = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR' });
+const countries = new Intl.DisplayNames([lang], { type: 'region' });
+const flights = [
+  ['RO', 'București Otopeni (OTP)'],
+  ['DE', 'Dortmund (DTM), Karlsruhe/Baden-Baden (FKB), Memmingen (FMM), München (MUC)'],
+  ['ES', 'Barcelona (BCN), Madrid (MAD), Valencia (VLC)'],
+  ['IT', 'Bari (BRI), Bologna (BLQ), Milano Bergamo (BGY), Napoli (NAP), Roma, Venezia Treviso (TSF)'],
+  ['BE', 'Bruxelles Charleroi (CRL)'], ['CY', 'Larnaca (LCA)'], ['EG', 'Hurghada (HRG)'],
+  ['FR', 'Paris Beauvais (BVA)'], ['GR', 'Zakynthos (ZTH)'], ['GB', 'London Luton (LTN)'], ['TR', 'İstanbul (IST)'],
 ];
 ---
 <Base lang={lang} slug="travel" title={tr.title}>
-  <header class="page-head wrap">
-    <h1>{tr.title}</h1>
-    <p>{tr.intro}</p>
-  </header>
-  <div class="wrap cols">
-    {sections.map(([h, body]) => (
-      <section><h2>{h}</h2><p class="read">{body}</p></section>
-    ))}
+  <PageHead title={tr.title} intro={tr.intro} />
+  <div class="wrap guide">
+    <section>
+      <h2>{tr.venue}</h2>
+      <p>{tr.mini}</p>
+      <Gated lang={lang} kind="wedding" note={tr.pending} cta={t.home.cta} />
+    </section>
+    <section>
+      <h2>{tr.city}</h2>
+      <h3>{tr.road}</h3>
+      <p class="muted">{tr.busNote}</p>
+      <ul>
+        {buses.map(([slug, time, price], i) => (
+          <li><a href={`https://global.flixbus.com/bus-routes/bus-${slug}-timisoara`}>{tr.cities[i]}</a>
+            <span class="tnum">{time}</span><strong class="tnum">{tr.from} {euro.format(price)}</strong></li>
+        ))}
+      </ul>
+      <h3>{tr.bud}</h3>
+      <p>{tr.help}</p>
+      <a href={href(lang,'rsvp')}>{t.rsvp.message}</a>
+    </section>
+    <section>
+      <h2>{tr.direct}</h2>
+      <p>{tr.season} <strong>{tr.notice}</strong></p>
+      <details>
+        <summary>{tr.schedule}</summary>
+        <dl>{flights.map(([code, list]) => <div><dt>{countries.of(code)}</dt><dd>{list}</dd></div>)}</dl>
+        <a href="https://zborusor.ro/aeroport/timisoara-tsr/destinatii">ZborUșor</a> · <a href="https://www.aerotim.ro/">Aeroportul Timișoara</a>
+      </details>
+      <p>{tr.berlin}</p>
+      <a href="https://www.aerotim.ro/en/index.php/bus/">{tr.local}</a>
+      <h3>{tr.fares}</h3>
+      <p>{tr.budget}</p>
+      <p class="small"><a href="https://www.skyscanner.es/vuelos/vuelos-de-aerolinea-a-aeropuerto/tsr/wizz-air-malta-w4/vuelos-baratos-con-wizz-air-malta-w4-vuelos-a-timisoara">Skyscanner</a> · <a href="https://www.momondo.es/vuelos/barcelona/timisoara">momondo</a> · <a href="https://www.wohin-und-wann.de/flights/rumanien/timi-oara/?city_from=m-nchen">Wohin und Wann</a></p>
+    </section>
+    <section>
+      {[[tr.carTitle,tr.car],[tr.entryTitle,tr.entry],[tr.moneyTitle,tr.money]].map(([h,p]) => <details><summary>{h}</summary><p>{p}</p></details>)}
+    </section>
   </div>
-  <section class="wrap alt">
-    <h2>{tr.altTitle}</h2>
-    <ul>
-      {alternatives.map((a) => (
-        <li><span class="code">{a.code}</span><span>{a.city}</span><span class="muted tnum">{a.km}</span></li>
-      ))}
-    </ul>
-  </section>
 </Base>
 <style>
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--s-7) var(--s-6); }
-  .cols section + section { margin-top: 0; }
-  .cols h2 { margin-bottom: var(--s-3); }
-  .alt { margin-top: var(--s-8); }
-  .alt ul { list-style: none; padding: 0; margin: var(--s-4) 0 0; max-width: 32rem; }
-  .alt li { display: grid; grid-template-columns: 4rem 1fr auto; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); align-items: baseline; }
-  .code { font-weight: 600; letter-spacing: 0.08em; color: var(--accent); }
+  .guide { max-width: 40rem; overflow-wrap: anywhere; }
+  section { display: grid; gap: var(--s-4); padding-bottom: var(--s-6); }
+  section + section { border-top: 1px solid var(--line); padding-top: var(--s-6); }
+  h2, h3, summary { color: var(--blue); }
+  h3 { margin-top: var(--s-3); font-size: var(--step-2); }
+  summary { cursor: pointer; font-weight: 600; padding-block: var(--s-2); }
+  ul, dl, dd { margin: 0; padding: 0; }
+  li, dl div { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+  dl div { grid-template-columns: 30% 1fr; }
+  dt { font-weight: 600; }
+  dl { margin-bottom: var(--s-3); }
+  @media(max-width: 32rem) {
+    li { grid-template-columns: 1fr auto; gap: var(--s-1); }
+    li a { grid-column: 1 / -1; }
+  }
 </style>

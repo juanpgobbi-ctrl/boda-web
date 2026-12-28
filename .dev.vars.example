@@ -7,3 +7,7 @@ ADMIN_DEV=true
 IP_SALT=
 GIFT_HOLDER=Test Holder
 GIFT_IBAN=DE00 0000 0000 0000 0000 00
+# Email of every reply (leave empty to skip)
+BREVO_API_KEY=
+MAIL_FROM=
+MAIL_TO=

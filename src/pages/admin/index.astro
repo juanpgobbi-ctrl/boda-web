@@ -1,5 +1,5 @@
 ---
-// Admin: guest list, personal links and codes, printable invitation cards.
+// Admin: guest list, personal links, printable invitation cards.
 // Served only behind Cloudflare Access (functions/admin/_middleware.ts); all data comes from /api/admin.
 import '../../styles/global.css';
 import { LOCALES, dict } from '../../i18n';
@@ -101,7 +101,7 @@ const card = Object.fromEntries(LOCALES.map((l) => {
           <button class="btn btn--primary" type="submit" value="save">Save</button>
           <button class="btn" type="button" id="cancel">Cancel</button>
           <span class="spacer"></span>
-          <button class="btn btn--quiet" type="button" id="new-link" hidden>New link and code</button>
+          <button class="btn btn--quiet" type="button" id="new-link" hidden>New link</button>
           <button class="btn btn--danger" type="button" id="delete" hidden>Delete</button>
         </div>
       </form>
@@ -111,11 +111,11 @@ const card = Object.fromEntries(LOCALES.map((l) => {
       <p class="eyebrow">Ready to send</p>
       <h2 id="card-title">Invitation</h2>
       <div class="send-fields">
-        <label>Link (opens everything, code included)
+        <label>To confirm (only for them)
           <span class="copy-field"><input id="card-link" readonly /><button class="btn" type="button" id="card-copy-link">Copy</button></span>
         </label>
-        <label>Code
-          <span class="copy-field"><input id="card-code" readonly class="code" /><button class="btn" type="button" id="card-copy-code">Copy</button></span>
+        <label>Website (the same for everyone)
+          <span class="copy-field"><input id="card-site" readonly /><button class="btn" type="button" id="card-copy-site">Copy</button></span>
         </label>
       </div>
       <img id="card-image" class="card-image" width="1480" height="1050" alt="" />
@@ -163,7 +163,7 @@ const card = Object.fromEntries(LOCALES.map((l) => {
   .empty { padding: var(--s-7) 0; color: var(--muted); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .sheet { border: 0; padding: var(--s-6); width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); background: var(--bg); color: var(--ink); }
-  .sheet::backdrop { background: rgb(22 35 58 / 0.6); }
+  .sheet::backdrop { background: rgb(35 43 51 / 0.6); }
   .sheet form { display: grid; gap: var(--s-4); }
   .sheet h2 { font-size: var(--step-3); }
   .sheet label { display: grid; gap: var(--s-1); font-weight: 600; }
@@ -183,12 +183,14 @@ const card = Object.fromEntries(LOCALES.map((l) => {
   .reply-view dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-4); margin: 0; }
   .reply-view dt { color: var(--muted); }
   .reply-view dd { margin: 0; }
+  .reopen { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .reopen .btn { min-height: 40px; padding-inline: var(--s-4); font-size: var(--step-0); }
   .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
   .sheet-actions .spacer { flex: 1; }
   .btn--quiet { border-color: var(--line); }
-  .btn--danger { border-color: var(--accent); color: var(--accent); }
-  .btn--danger:hover { background: var(--accent); color: var(--accent-ink); }
-  .error { color: var(--accent); font-weight: 600; }
+  .btn--danger { border-color: var(--error); color: var(--error); }
+  .btn--danger:hover { background: var(--error); color: var(--accent-ink); }
+  .error { color: var(--error); font-weight: 600; }
   @media (max-width: 720px) {
     .row3 { grid-template-columns: 1fr; }
     .list thead { display: none; }
@@ -199,18 +201,17 @@ const card = Object.fromEntries(LOCALES.map((l) => {
 
   /* Card dialog: the card itself is an image drawn by src/scripts/card-image.ts. */
   .sheet--card { width: min(52rem, calc(100vw - 2rem)); display: grid; gap: var(--s-4); }
-  .send-fields { display: grid; grid-template-columns: 2fr 1fr; gap: var(--s-3); }
+  .send-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
   .copy-field { display: flex; gap: var(--s-2); }
   .copy-field .btn { min-height: 0; padding: var(--s-1) var(--s-3); }
-  .sheet .code { letter-spacing: 0.12em; font-weight: 600; }
-  .card-image { width: 100%; height: auto; aspect-ratio: 148 / 105; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .card-image { width: 100%; height: auto; aspect-ratio: 148 / 105; background: var(--surface); outline: 1px solid var(--line); }
   .print-root { display: none; }
   .print-root img { width: 148mm; height: 105mm; display: block; }
   .people-status { list-style: none; margin: 0 0 var(--s-1); padding: 0; display: grid; gap: 2px; }
   .people-status li { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
   .people-status .p-name { min-width: 11rem; }
   .people-status .yes .p-state { color: var(--ok); font-weight: 600; }
-  .people-status .no .p-state { color: var(--accent); font-weight: 600; }
+  .people-status .no .p-state { color: var(--error); font-weight: 600; }
   .people-status .open .p-state { color: var(--muted); }
   @media (max-width: 720px) { .send-fields { grid-template-columns: 1fr; } }
   @page { size: A6 landscape; margin: 0; }

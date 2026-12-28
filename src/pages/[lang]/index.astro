@@ -1,44 +1,90 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Board from '../../components/Board.astro';
+import Photo from '../../components/Photo.astro';
 import { dict, href, langPaths, type Locale } from '../../i18n';
+import { WEDDING } from '../../data/wedding';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
 const t = dict(lang);
+const links = [['travel', t.travel.title], ['stay', t.stay.title], ['explore', t.explore.title], ['faq', t.faq.title]] as const;
 ---
 <Base lang={lang}>
   <section class="hero wrap">
     <aside id="welcome" class="welcome" data-hello={t.rsvp.hello} hidden>
       <p class="welcome-hello"></p>
       <p class="welcome-intro" hidden></p>
-      <a class="btn btn--primary" href={href(lang, 'rsvp')}>{t.home.cta}</a>
     </aside>
-    <p class="kicker">{t.home.kicker}</p>
-    <h1 class="names">Juan <span class="amp">&amp;</span> Andreea</h1>
-    <p class="when"><span>{t.home.city}</span> <span class="dot" aria-hidden="true">·</span> <span>{t.home.date}</span></p>
-    <p class="note muted">{t.home.dateNote}</p>
-    <p class="intro read">{t.home.intro}</p>
-    <p class="actions">
-      <a class="btn btn--primary" href={href(lang, 'rsvp')}>{t.home.cta}</a>
-      <a class="btn" href={href(lang, 'travel')}>{t.home.ctaSecondary}</a>
-    </p>
+    <h1 class="title">{t.home.kicker}</h1>
+    <div class="portrait">
+      <Photo slot="portada" frame="steel" eager class="cover-art" />
+      <p class="names hand">Juan <i>+</i> Andreea</p>
+    </div>
+    <p class="date">{t.home.date}</p>
+    <p class="muted">{t.home.city}. {t.home.dateNote}.</p>
+    <p class="action"><a class="btn btn--primary" href={href(lang, 'rsvp')}>{t.home.cta}</a></p>
   </section>
-  <Board lang={lang} />
+
+  <section class="weekend" aria-labelledby="wk">
+    <h2 id="wk"><a href={href(lang, 'weekend')}>{t.weekend.title}</a></h2>
+    <div class="weekend-band">
+      <div class="wrap wk-in">
+        <ol class="events">
+          {WEDDING.events.map((e) => (
+            <li><span class="tnum">{t.board[e.day]} {e.time ?? '--:--'}</span><span>{t.board[e.key]}</span></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <nav class="more wrap" aria-label={t.nav.menu}>
+    <ul>
+      {links.map(([slug, label]) => (
+        <li><a href={href(lang, slug)}>{label}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <section class="gifts" aria-labelledby="gf">
+    <div class="note">
+      <h2 id="gf"><a href={href(lang, 'gifts')}>{t.gifts.title}</a></h2>
+      <p>{t.gifts.intro}</p>
+    </div>
+  </section>
 </Base>
 <script src="../../scripts/welcome.ts"></script>
 
 <style>
-  .hero { padding-block: var(--s-8) var(--s-8); }
-  .kicker { font-weight: 600; color: var(--muted); }
-  .names { font-size: var(--step-4); line-height: 0.95; letter-spacing: -0.035em; margin-top: var(--s-3); }
-  .amp { color: var(--accent); }
-  .when { margin-top: var(--s-5); font-size: var(--step-2); font-weight: 600; }
-  .dot { color: var(--accent); padding-inline: var(--s-1); }
-  .note { margin-top: var(--s-1); }
-  .intro { margin-top: var(--s-6); font-size: var(--step-2); line-height: 1.45; max-width: 34ch; }
-  .welcome { background: var(--ink); color: var(--paper); padding: var(--s-5) var(--s-6); margin-bottom: var(--s-7); max-width: 40rem; display: grid; gap: var(--s-3); justify-items: start; }
-  .welcome-hello { font-family: var(--font-display); font-size: var(--step-3); line-height: 1.05; color: var(--board-ink); }
-  .welcome-intro { font-size: var(--step-1); line-height: 1.55; white-space: pre-line; max-width: 55ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+  h2 { color: var(--blue); font-size: var(--step-3); }
+  h2 a, .more a { text-decoration-color: var(--steel); }
+  .hero { display: grid; justify-items: center; text-align: center; padding-block: var(--s-7) var(--s-9); }
+  .title { font-size: clamp(1.7rem, 1.4rem + 1vw, 2.45rem); max-width: 20ch; }
+  .portrait { position: relative; width: min(76vw, 23rem); margin-top: var(--s-6); }
+  .names { position: absolute; z-index: 1; left: 50%; bottom: -0.42em; font-size: clamp(2.35rem, 1.45rem + 4.1vw, 4.1rem); line-height: 1; transform: translateX(-50%) rotate(-6deg); white-space: nowrap; }
+  .names i { font-style: normal; color: var(--olive); }
+  .date { font-family: var(--font-display); color: var(--blue); font-size: var(--step-3); line-height: 1.2; margin: var(--s-8) 0 var(--s-2); }
+  .action { margin-top: var(--s-5); }
+  .welcome { display: grid; gap: var(--s-3); justify-items: center; margin-bottom: var(--s-7); max-width: 36rem; }
+  .welcome-hello { font-size: var(--step-2); font-weight: 600; }
+  .welcome-intro { white-space: pre-line; max-width: 50ch; }
+
+  .weekend { padding-block-start: var(--s-4); }
+  .weekend-band { background: var(--steel); padding-block: var(--s-6); margin-top: var(--s-5); }
+  .wk-in { max-width: 36rem; }
+  .weekend h2 { text-align: center; }
+  .weekend h2 a { text-decoration-color: currentColor; }
+  .events { list-style: none; margin: 0; padding: 0; }
+  .events li { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-4); padding-block: var(--s-4); border-top: 1px solid #718493; }
+  .events li:last-child { border-bottom: 1px solid #718493; }
+  .events li span:last-child { font-weight: 600; }
+
+  .more { padding-block: var(--s-8); max-width: 36rem; }
+  .more ul { list-style: none; margin: 0; padding: 0; }
+  .more li { border-top: 1px solid var(--steel); }
+  .more li:last-child { border-bottom: 1px solid var(--steel); }
+  .more a { display: block; padding-block: var(--s-4); text-decoration: none; font: 400 var(--step-2) / 1.2 var(--font-display); color: var(--blue); }
+  .more a:hover { text-decoration: underline; }
+  .gifts { padding-inline: var(--s-5); }
+  .note { max-width: 36rem; margin-inline: auto; display: grid; gap: var(--s-4); justify-items: center; text-align: center; hyphens: manual; }
 </style>

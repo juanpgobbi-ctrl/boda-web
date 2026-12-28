@@ -28,23 +28,3 @@ describe('personal invitation links', () => {
     await expect(linkToken(1, 1, 'short')).rejects.toThrow();
   });
 });
-
-describe('invitation code', () => {
-  it('is 6 characters from the code alphabet, stable for a version and new for the next', async () => {
-    const { invitationCode, checkCode } = await import('../functions/_lib/link');
-    const { normalizeCode } = await import('../functions/_lib/code-format');
-    const a = await invitationCode(9, 1, SECRET);
-    expect(normalizeCode(a)).toBe(a);
-    expect(await invitationCode(9, 1, SECRET)).toBe(a);
-    expect(await checkCode(a, 9, 1, SECRET)).toBe(true);
-    expect(await checkCode(a, 9, 2, SECRET)).toBe(false);
-    expect(await checkCode(a, 10, 1, SECRET)).toBe(false);
-  });
-  it('normalises what guests type', async () => {
-    const { normalizeCode, formatCode } = await import('../functions/_lib/code-format');
-    expect(normalizeCode(' k7m-q4p ')).toBe('K7MQ4P');
-    expect(normalizeCode('K7MQ4')).toBeNull();
-    expect(normalizeCode('K7MQ40')).toBeNull(); // 0 is not in the alphabet
-    expect(formatCode('K7MQ4P')).toBe('K7M-Q4P');
-  });
-});

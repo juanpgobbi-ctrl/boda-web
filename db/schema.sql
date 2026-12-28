@@ -53,6 +53,21 @@ CREATE TABLE IF NOT EXISTS replies (
   changes       INTEGER NOT NULL DEFAULT 1
 );
 
+-- Each part of a reply can be sent once. The primary key is the lock: a second send of the same part fails.
+-- Reopening a part from the admin page deletes its row here and leaves a mark in reopened_parts.
+CREATE TABLE IF NOT EXISTS reply_parts (
+  household_id  INTEGER NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+  part          TEXT    NOT NULL CHECK (part IN ('wedding','welcome','lunch','trip')),
+  sent_at       TEXT    NOT NULL DEFAULT (datetime('now')),
+  mailed        INTEGER NOT NULL DEFAULT 0,       -- 1 = the notification email went out
+  PRIMARY KEY (household_id, part)
+);
+CREATE TABLE IF NOT EXISTS reopened_parts (        -- reopened by us: can be sent again even after its deadline
+  household_id  INTEGER NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+  part          TEXT    NOT NULL,
+  PRIMARY KEY (household_id, part)
+);
+
 -- Failed link attempts for rate limiting. Only a salted hash of the IP is stored.
 CREATE TABLE IF NOT EXISTS attempts (
   ip_hash TEXT    NOT NULL,

@@ -1,7 +1,7 @@
 // Fills [data-gated] blocks for signed-in guests. Text only, no innerHTML.
 interface Private {
   gift: { holder: string | null; iban: string; bic: string | null } | null;
-  events: Record<string, { place?: string; address?: string; time?: string; map?: string }> | null;
+  events: Record<string, { place?: string; address?: string; time?: string; map?: string; directions?: Record<string, string> }> | null;
 }
 
 const blocks = document.querySelectorAll<HTMLElement>('[data-gated]');
@@ -14,7 +14,7 @@ async function load() {
   for (const block of blocks) {
     const body = block.querySelector<HTMLElement>('.gated-body');
     if (!body) continue;
-    const rows = block.dataset.gated === 'gift' ? giftRows(data, block) : eventRows(data);
+    const rows = block.dataset.gated === 'gift' ? giftRows(data, block) : eventRows(data, block);
     if (!rows.length) continue;
     const dl = document.createElement('dl');
     for (const [k, v] of rows) {
@@ -23,6 +23,14 @@ async function load() {
       dl.append(dt, dd);
     }
     body.replaceChildren(dl);
+    const map = data.events?.wedding?.map;
+    if (block.dataset.gated === 'wedding' && map && /^https:\/\//i.test(map)) {
+      const link = document.createElement('a');
+      link.href = map;
+      link.textContent = block.dataset.map!;
+      link.rel = 'noreferrer';
+      body.append(link);
+    }
     body.hidden = false;
     block.classList.add('is-open');
     block.querySelector('.gated-note')?.remove();
@@ -40,7 +48,12 @@ function giftRows(data: Private, block: HTMLElement): [string, string][] {
   return rows;
 }
 
-function eventRows(data: Private): [string, string][] {
+function eventRows(data: Private, block: HTMLElement): [string, string][] {
   if (!data.events) return [];
+  if (block.dataset.gated === 'wedding') {
+    const event = data.events.wedding;
+    if (!event?.address) return [];
+    return [[event.place ?? '', [event.address, event.directions?.[block.dataset.lang!]].filter(Boolean).join(' · ')]];
+  }
   return Object.values(data.events).map((e) => [e.place ?? '', [e.time, e.address].filter(Boolean).join(' · ')]);
 }

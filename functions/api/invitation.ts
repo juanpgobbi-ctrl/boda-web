@@ -1,6 +1,7 @@
-// GET /api/invitation → the signed-in household, its people, its saved reply and the current phase.
-import { currentPhase, currentSession, deadlines, json, type Env } from '../_lib/http';
-import { invitedEvents, type HouseholdRow } from '../_lib/validate';
+// GET /api/invitation → the signed-in household, its people, its saved reply and the state of each part.
+import { currentSession, deadlines, json, type Env } from '../_lib/http';
+import { loadParts } from '../_lib/parts';
+import type { HouseholdRow } from '../_lib/validate';
 
 interface PersonDb {
   id: number; name: string | null; is_child: number; age: number | null; is_plus_one: number; added_by_guest: number;
@@ -28,8 +29,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return json({
     signedIn: true,
     household: {
-      name: h.name, intro: h.intro, events: invitedEvents(h), phase: currentPhase(env), deadlines: deadlines(env),
-      plusOneAllowed: h.plus_one_allowed === 1, canEdit: session.canEdit,
+      name: h.name, intro: h.intro, deadlines: deadlines(env), plusOneAllowed: h.plus_one_allowed === 1,
+      parts: await loadParts(id, h, env), consented: reply !== null,
     },
     people: people.results.map((p) => ({
       id: p.id, name: p.name, isChild: p.is_child === 1, age: p.age, isPlusOne: p.is_plus_one === 1, addedByGuest: p.added_by_guest === 1,
@@ -39,7 +40,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     reply: reply && {
       arrival: reply.arrival, departure: reply.departure, staying: reply.staying,
       needHelp: reply.need_help === 1, shuttle: reply.shuttle === 1,
-      contact: reply.contact, song: reply.song, message: reply.message, consent: true,
+      contact: reply.contact, song: reply.song, message: reply.message,
     },
   });
 };

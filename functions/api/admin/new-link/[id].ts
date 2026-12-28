@@ -1,4 +1,4 @@
-// POST /api/admin/new-link/:id → a new personal link and code; the old ones and their sessions stop working.
+// POST /api/admin/new-link/:id → a new personal link; the old one and its sessions stop working.
 import { json, error, type Env } from '../../../_lib/http';
 
 export const onRequestPost: PagesFunction<Env> = async ({ env, params }) => {

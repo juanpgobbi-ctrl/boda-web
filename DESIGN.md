@@ -1,72 +1,51 @@
 ---
 name: Juan & Andreea — Timișoara 2028
 colors:
-  bg: "#F4F2EC"        # platform paper
-  surface: "#E9E5DA"   # ticket stock / quiet panels
-  ink: "#16233A"       # night-train blue (text, boards)
-  muted: "#5A6372"     # secondary text (4.9:1 on bg)
-  accent: "#A8324C"    # Timișoara rose — used sparingly (<5%)
-  board-bg: "#16233A"  # departures board
-  board-ink: "#F0B847" # amber flap letters (8.6:1 on board-bg)
-  accent-hover: "#8E2840"
-  paper: "#FFFFFF"     # form fields; bright text on the board
-  field-line: "#8A8F99" # input borders (3.3:1 on paper)
-  ok: "#1F6B46"        # saved confirmation (6.6:1 on bg)
-  line: "#CFC9BB"      # hairlines on paper
-  board-dim: "#9AA6B8" # secondary text on the board
-  board-line: "#2C3B55" # row rules on the board
-  focus: "#A8324C"
+  steel: "#94A5B3"     # Cool Steel: colour fields, photo frame. Never text on bone (1.9:1)
+  bg: "#E2DCD0"        # Bone: the page
+  olive: "#71713B"     # Dusty Olive: small details only
+  blue: "#465B6E"      # darker steel: titles, main button, links (5:1 on bone)
+  surface: "#EBE6DC"
+  paper: "#FBF9F4"
+  ink: "#232B33"
+  muted: "#505A63"
+  error: "#8A2F1B"     # form errors only
 typography:
-  display: "Gloock, Georgia, serif"          # names, page titles
-  text: "'Source Sans 3', system-ui, sans-serif"  # body, UI, times (tabular-nums)
-  scale: [0.875rem, 1.0625rem, 1.375rem, 2.25rem, clamp(3.25rem, 9vw, 7.5rem)]
-spacing: 4px base — 4 8 12 16 24 32 48 72 112
-radius: 0 for images and boards; 6px for inputs/buttons; tickets have notched corners
+  display: "Gloock"        # titles and dates
+  hand: "Oooh Baby"        # only Juan + Andreea, large
+  text: "Source Sans 3"    # everything else
 ---
 
 # DESIGN.md
 
-## Overview — the idea
+Replaces the "departures board" design (last version: commit 9f6377e). Direction chosen by Juan on 25.12.2026
+from Pinterest references.
 
-**On this site, the multilingual departures board of a European railway station becomes the structure.**
-The weekend is a timetable, each guest holds a ticket (their RSVP code), and the four languages
-live side by side the way they do on a platform sign: *Departures · Plecări · Salidas · Abfahrten*.
+## Idea
+A retro wedding announcement: black-and-white photos, a wavy hand-drawn line that ignores the photo's edge,
+and one column of short facts. Blue leads; green appears only in small details. Few ornaments, moderate type sizes, a lot of space
+(Juan, 25.12.2026: less green, less flashy, more minimalist).
 
-Why it belongs to this couple and nobody else: guests travel to Timișoara from three countries,
-the couple met across languages, and the site is literally a travel guide (getting there, where to
-stay, where to go next). The rose accent comes from Timișoara, *the city of roses* (Parcul Rozelor).
-
-## Inventory (things that are ours)
-Timișoara · Parcul Rozelor · the Bega canal · Piața Unirii façades · trams · Berlin · Argentina ·
-four languages · the hora circle · nași · the ticket/code · June light · a long table on Sunday.
-
-## Colors
-Neutral paper background carries 80 % of the screen; ink blue for text and the board; amber only
-inside the board; rose only for the primary action, focus ring and one ornament per page.
-
-Every colour in code is one of these tokens. The impeccable detector flags `bg` as a "cream
-palette": it is a deliberate platform-paper grey-beige paired with ink blue, not cream + terracotta.
-
-## Tone of the copy
-Information, not advertising. Say what, when, where and what to do; no slogans, no superlatives,
-no "we would love you to…". Short sentences, the same facts in all four languages.
-
-## Typography
-Gloock (display, single weight) for names and page titles, tight tracking (-0.02em), line-height 1.
-Source Sans 3 for everything else, 17–18 px body, 1.55 line-height, `tabular-nums` for all times.
-Both self-hosted (no Google Fonts requests). Romanian ș/ț use comma-below, covered by latin-ext.
-
-## Layout
-Max text measure 65ch. Sections alternate: board (dark, full-bleed) / reading (paper, narrow) /
-ticket (centered card). Never two identical layouts in a row.
+## Where each thing comes from
+- **Palette**: Cool Steel, Dusty Olive, Bone.
+- **Style** (colour references): wavy frame, moderate retro serif title, handwritten names.
+- **Structure** (black-and-white references): title, single 4:5 photo, names overlapping its lower edge, date and place, one button.
+- **Air** (Juan, 25.12.2026, plus current guides on wedding sites and minimalism): one strong photo, one colour field,
+  one button per screen, plain lists instead of icon columns, no text that another page already says.
 
 ## Components
-- **Board**: dark full-bleed table; header row in 4 languages; rows = day · time · event · place.
-- **Ticket**: RSVP card with notched corners, perforation line, code input in large letter-spaced type.
-- **Stop list**: travel/explore destinations as a line with stations (dot + line), not cards.
-- **Invitation card** (provisional): A6 landscape image (1480×1050) drawn on canvas in `src/scripts/card-image.ts` — dark stub with names, route and date; guest name in Gloock; QR in ink; code large and letter-spaced; short link `/c/<CODE>`. Same image for preview, WhatsApp, download and print. Final design pending.
+- `Photo`: photo slot, turned black and white by CSS, optional wavy `frame`.
+- `Scene`: fallback while a slot is empty. `Doodle`: the short olive underline of page titles.
+- Reply parts (`rsvp.astro`): rows that open in place; form, review, read-only summary.
+- `PageHead`: title of inner pages.
+- Photos: `src/assets/photos/LEEME.md`. Wavy geometry: `src/lib/wavy.ts`.
 
-## Do / Don't
-Do: real content, `class="todo"` for unknowns, one ornament per page, reduced-motion variants.
-Don't: side stripes (border-left accents), loose hex values, cream+terracotta, script fonts, three icon cards, gradients, emojis as icons, invented facts.
-Motion: one signature — board letters settle (opacity/transform, 600 ms) on first view only.
+## Rules
+- Olive never for titles, buttons or backgrounds: underline, `+`, arrows, clip. No colour photos. No `style=""` attributes (the CSP blocks them).
+- One wavy frame in the whole site: the cover photo. One steel field per page at most, straight edges.
+- On phones the menu is behind the word "Menu", but "Confirm" always stays visible. Handwriting only for Juan + Andreea, never for greetings or information.
+- Romanian ă â î ș ț must exist in any new font.
+- Copy: information, not advertising. Same facts in the four languages.
+
+## Pending
+The supplied vintage cover is used with a non-destructive CSS treatment; replace it with a clean image if needed. Final review of the card (`src/scripts/card-image.ts`).

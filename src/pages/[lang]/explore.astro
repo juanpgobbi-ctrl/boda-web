@@ -1,9 +1,8 @@
 ---
-// Explore planner: four questions (from where, how many days, how far, what they like) open one after the other and
-// filter sample routes and places. Without JavaScript every route and place is listed, grouped by how far it is.
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
 import { dict, langPaths, type Locale } from '../../i18n';
-import { DAYS, DAY_RANGE, LIKES, ORIGINS, PLACES, PRESET, ROUTES, SCOPES, type Mode } from '../../data/explore';
+import { DAYS, DAY_RANGE, LIKES, PLACES, ROUTES, SCOPES, type Mode } from '../../data/explore';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Locale;
@@ -13,39 +12,32 @@ const regions = new Intl.DisplayNames([lang], { type: 'region' });
 const country = (codes: string) => codes.split(' ').map((c) => regions.of(c)).join(' · ');
 const span = ([a, b]: [number, number]) => (a === b ? `${a} ${a === 1 ? x.day : x.days}` : `${a}–${b} ${x.days}`);
 const how = (h: [Mode, string][]) => h.map(([m, time]) => (time ? `${x.modes[m]} ${lang === 'en' ? time : time.replace('.', ',')}` : x.modes[m])).join(' · ');
-const config = { presets: PRESET, ranges: DAY_RANGE };
+const config = { ranges: DAY_RANGE };
 ---
 <Base lang={lang} slug="explore" title={x.title}>
-  <header class="page-head wrap">
-    <h1>{x.title}</h1>
-    <p>{x.intro}</p>
-  </header>
+  <PageHead title={x.title} intro={x.intro} />
 
-  <form id="planner" class="planner wrap" data-config={JSON.stringify(config)}>
-    <fieldset class="step" data-step="from">
-      <legend>{x.qFrom}</legend>
+  <form id="planner" class="planner wrap" hidden data-config={JSON.stringify(config)}>
+    <fieldset class="step" data-step="likes">
+      <legend>{x.qLikes} <span class="hint">{x.likesHint}</span></legend>
       <div class="chips">
-        {ORIGINS.map((o) => <label class="chip"><input type="radio" name="from" value={o} />{x.from[o]}</label>)}
-      </div>
-    </fieldset>
-    <fieldset class="step" data-step="days">
-      <legend>{x.qDays}</legend>
-      <div class="chips">
-        {DAYS.map((d) => <label class="chip"><input type="radio" name="days" value={d} />{x.daysOpt[d]}</label>)}
+        {LIKES.map((l) => <label class="chip"><input type="checkbox" name="likes" value={l} />{x.likes[l]}</label>)}
       </div>
     </fieldset>
     <fieldset class="step" data-step="scope">
       <legend>{x.qScope}</legend>
       <div class="chips chips--scope">
+        <label class="chip"><input type="radio" name="scope" value="" checked />{x.all}</label>
         {SCOPES.map((s) => (
           <label class="chip"><input type="radio" name="scope" value={s} /><span>{x.scope[s]}<small>{x.scopeNote[s]}</small></span></label>
         ))}
       </div>
     </fieldset>
-    <fieldset class="step" data-step="likes">
-      <legend>{x.qLikes} <span class="hint">{x.likesHint}</span></legend>
+    <fieldset class="step" data-step="days">
+      <legend>{x.qDays}</legend>
       <div class="chips">
-        {LIKES.map((l) => <label class="chip"><input type="checkbox" name="likes" value={l} />{x.likes[l]}</label>)}
+        <label class="chip"><input type="radio" name="days" value="" checked />{x.any}</label>
+        {DAYS.map((d) => <label class="chip"><input type="radio" name="days" value={d} />{x.daysOpt[d]}</label>)}
       </div>
     </fieldset>
     <p class="planner-foot"><button class="btn" type="reset" id="planner-reset" hidden>{x.reset}</button></p>
@@ -65,7 +57,7 @@ const config = { presets: PRESET, ranges: DAY_RANGE };
             </div>
             <p class="stops">
               {r.stops.map(([name, n], i) => (
-                <span class="stop">{i > 0 && <span class="arrow" aria-hidden="true">→</span>}{name}{n > 0 && <span class="tnum dim"> {n}</span>}</span>
+                <span class="stop">{i > 0 && <span class="arrow" aria-hidden="true">→</span>}{name}{n > 0 && <span class="tnum dim"> ({span([n,n])})</span>}</span>
               ))}
             </p>
             <p class="route-text">{r.text[lang]}</p>
@@ -91,21 +83,21 @@ const config = { presets: PRESET, ranges: DAY_RANGE };
                   <span class="tnum">{span(p.days)}</span>
                   <span>{how(p.how)}</span>
                   <span>{p.likes.map((l) => x.likes[l]).join(' · ')}</span>
-                  <span class="long" hidden>{x.longer}</span>
+
                 </p>
               </li>
             ))}
           </ul>
         </section>
       ))}
-      <p id="none" class="none" hidden>{x.none}</p>
     </section>
+    <p id="none" class="none" hidden>{x.none}</p>
   </div>
   <script src="../../scripts/explore.ts"></script>
 </Base>
 
 <style>
-  .planner { display: grid; gap: var(--s-6); margin-block: var(--s-6) var(--s-7); }
+  .planner { display: grid; gap: var(--s-6); margin-block: var(--s-6) var(--s-7); max-width: 42rem; }
   .step { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-3); min-width: 0; }
   .step legend { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.1; padding: 0 0 var(--s-3); }
   .step .hint { font-family: var(--font-text); font-size: var(--step-0); color: var(--muted); margin-left: var(--s-2); }
@@ -119,34 +111,32 @@ const config = { presets: PRESET, ranges: DAY_RANGE };
   .chip small { font-weight: 400; font-size: var(--step-0); color: var(--muted); }
   .chip:hover { border-color: var(--ink); }
   .chip:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .chip:has(:checked) { background: var(--board-bg); color: var(--paper); border-color: var(--board-bg); }
+  .chip:has(:checked) { background: var(--blue); color: var(--paper); border-color: var(--blue); }
   .chip:has(:checked) small { color: var(--board-ink); }
   .planner-foot { margin: 0; }
 
-  .results { display: grid; gap: var(--s-7); padding-bottom: var(--s-9); }
-  .results h2 { font-size: var(--step-3); margin-bottom: var(--s-4); }
+  .results { max-width: 42rem; display: grid; gap: var(--s-7); padding-bottom: var(--s-9); }
+  .results h2 { color: var(--blue); font-size: var(--step-3); margin-bottom: var(--s-4); }
   .routes ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
-  .route { background: var(--board-bg); color: var(--board-dim); padding: var(--s-5); display: grid; gap: var(--s-3); }
+  .route { background: transparent; color: var(--ink); padding: var(--s-5) 0; border-top: 1px solid var(--line); display: grid; gap: var(--s-3); }
   .route-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-2) var(--s-5); }
-  .route h3 { color: var(--paper); font-size: var(--step-2); }
-  .route-days { color: var(--board-ink); font-weight: 600; }
-  .stops { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: 0; color: var(--board-ink); font-weight: 600; }
-  .stops .arrow { margin-right: var(--s-3); color: var(--board-dim); }
-  .stops .dim { color: var(--board-dim); }
-  .route-text { margin: 0; color: var(--paper); max-width: 60ch; }
+  .route h3 { color: var(--blue); font-size: var(--step-2); }
+  .route-days { color: var(--muted); font-weight: 600; }
+  .stops { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: 0; color: var(--ink); font-weight: 600; }
+  .stops .arrow { margin-right: var(--s-3); color: var(--muted); }
+  .stops .dim { color: var(--muted); }
+  .route-text { margin: 0; color: var(--ink); max-width: 60ch; }
 
   .scope { margin-bottom: var(--s-6); }
   .scope h3 { font-family: var(--font-text); font-weight: 600; font-size: var(--step-1); color: var(--muted);
-    padding-bottom: var(--s-2); border-bottom: 2px solid var(--ink); }
+    padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
   .scope ul { list-style: none; margin: 0; padding: 0; }
-  .place { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: var(--s-1) var(--s-6); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .place { display: grid; grid-template-columns: 1fr; gap: var(--s-1) var(--s-6); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
   .place-name { display: grid; align-content: start; }
   .place-name strong { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); line-height: 1.1; }
   .place-text { margin: 0; max-width: 62ch; }
-  .place-meta { grid-column: 2; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--step-0); color: var(--muted); }
+  .place-meta { grid-column: 1; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--step-0); color: var(--muted); }
   .place-meta .tnum { color: var(--ink); font-weight: 600; }
-  .place-meta .long { color: var(--accent); font-weight: 600; }
-  .place.is-long .place-name strong { color: var(--muted); }
   .none { font-weight: 600; }
   @media (max-width: 720px) {
     .place { grid-template-columns: 1fr; }

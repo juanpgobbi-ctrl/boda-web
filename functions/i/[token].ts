@@ -1,9 +1,8 @@
-// GET /i/<token>[?c=CODE] → the personal invitation link (printed as text and as a QR code that includes the code).
-// Signs the guest in, sets the language we chose for them and opens the site in it. With a valid code the session
-// can also save replies; without it the guest sees everything and is asked for the code only when saving.
+// GET /i/<token> → the personal link, printed as the second QR code of the invitation (the first one is the public
+// site). Signs the guest in, sets the language we chose for them and opens their reply. It keeps working after they
+// reply: what can be sent only once is each part of the reply (functions/api/rsvp.ts).
 import type { Env } from '../_lib/http';
-import { checkCode, checkToken, parseToken } from '../_lib/link';
-import { normalizeCode } from '../_lib/code-format';
+import { checkToken, parseToken } from '../_lib/link';
 import { ipHash, isLimited, recordFailure } from '../_lib/guard';
 import { invalidLink, openInvitation } from '../_lib/open';
 
@@ -19,8 +18,5 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
     await recordFailure(env.DB, ip);
     return invalidLink(request);
   }
-  const code = normalizeCode(new URL(request.url).searchParams.get('c'));
-  const canEdit = code ? await checkCode(code, row.id, row.link_version, env.LINK_SECRET) : false;
-  if (code && !canEdit) await recordFailure(env.DB, ip);
-  return openInvitation(row, canEdit, env);
+  return openInvitation(row, env);
 };
