@@ -47,6 +47,13 @@ npm run db:init                     # local D1 schema
 npm run cf:dev                      # http://127.0.0.1:8788 — admin at /admin/
 npm test
 ```
+Double-click shortcuts: `abrir-web-local.cmd` opens the full site on this computer;
+`publicar-web.cmd` shows what changed, asks, runs tests and build, then commits and pushes.
+
+## Private preview (GitHub Pages)
+https://juanpgobbi-ctrl.github.io/boda-web/ — only for Juan and Andreea, not indexed. Built by
+`.github/workflows/pages.yml` on every push to `master`, with `SITE_BASE=/boda-web/` and without `/admin/`.
+Replies, personal links and admin need Cloudflare and do not work there.
 
 ## Go live (Juan's steps)
 1. Buy the domain at Cloudflare Registrar, create the Cloudflare account.

@@ -1,3 +1,11 @@
+## 2026-12-28 13:10 — Publicar — Botón publicar-web.cmd
+- Pedido: "no hay una opcion que yo active el codigo cuando hago cambios?"
+- Antes: f0a8332 · Después: ver git log (commits: f676aed y el de docs)
+- Archivos: publicar-web.cmd, scripts/publish.ps1 (lista cambios, pide s/n, tests + build, commit, push), README.md
+- Por qué: Juan prefirió publicar a mano en vez de una tarea cada 10 minutos (descartada, nunca se programó).
+- Verificado: corrida con respuesta "n": lista los 6 archivos pendientes y cancela sin tocar nada.
+- Deshacer: `git revert --no-edit f676aed`
+
 ## 2026-12-28 12:45 — Publicar — Vista previa en GitHub Pages (link oculto)
 - Pedido: "la web la quiero en github pero solo para que la veamos nosotros, no le voy a pasar el link a nadie aun"
 - Antes: 9f6377e · Después: fc9eca6 (commits: 5535e19 checkpoint de cambios previos, 2ed9b14, fc9eca6)
