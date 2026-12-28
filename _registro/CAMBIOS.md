@@ -1,3 +1,13 @@
+## 2026-12-28 12:45 — Publicar — Vista previa en GitHub Pages (link oculto)
+- Pedido: "la web la quiero en github pero solo para que la veamos nosotros, no le voy a pasar el link a nadie aun"
+- Antes: 9f6377e · Después: fc9eca6 (commits: 5535e19 checkpoint de cambios previos, 2ed9b14, fc9eca6)
+- Archivos: astro.config.mjs (SITE_URL/SITE_BASE opcionales), src/i18n/index.ts (withBase), src/layouts/Base.astro, src/pages/{index,404}.astro, .github/workflows/pages.yml, abrir-web-local.cmd
+- Por qué: Juan eligió GitHub Pages con link oculto (repo público, noindex, sin admin). La versión de Cloudflare no cambia.
+- Publicado: repo https://github.com/juanpgobbi-ctrl/boda-web · web https://juanpgobbi-ctrl.github.io/boda-web/ (entorno github-pages limitado a master).
+- Verificado: workflow con 57 tests; /, /es/, /ro/, /es/explore/, /de/travel/ 200; /admin/ 404; portada y estilos cargan.
+- No incluido: cambios ajenos sin commitear en src/i18n/*, src/data/explore.ts, src/pages/[lang]/travel.astro (tiempos de viaje).
+- Deshacer todo: `git revert --no-edit 5535e19..fc9eca6` (y borrar el repo en GitHub si se quiere sacar la web)
+
 ## 2026-12-28 — Estilo retro minimalista
 - Portada con una única imagen 4:5, anuncio vintage compartido por Juan, tratamiento monocromático y recorte no destructivo en CSS; marco acero y nombres a -6°.
 - Paleta hueso, azul oscuro, acero e oliva de acento; títulos moderados, saludos sin manuscrita, secciones y listas de una columna.
